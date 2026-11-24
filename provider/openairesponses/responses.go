@@ -150,7 +150,14 @@ func (c *Client) Complete(ctx context.Context, req llm.Request) (*llm.Response, 
 		return nil, c.apiError(apiResp.Error)
 	}
 
-	return c.parseResponse(&apiResp), nil
+	out := c.parseResponse(&apiResp)
+	// OpenAI completes a turn whose input it silently discarded (above about
+	// 65,536 text tokens on gpt-5.4-mini); refuse the answer to an empty prompt.
+	if err := llm.CheckInputNotDropped(c.providerName, llm.RequestTextRunes(req),
+		out.InputTokens+out.CacheReadTokens+out.CacheCreationTokens); err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 // Stream returns an iterator of streaming events via the Responses API SSE stream.
@@ -192,7 +199,18 @@ func (c *Client) Stream(ctx context.Context, req llm.Request) iter.Seq2[llm.Stre
 			return
 		}
 
-		c.parseStream(resp.Body, yield)
+		// The terminal Done event carries the usage; a turn whose input was
+		// silently dropped ends as an error instead (see Complete).
+		textRunes := llm.RequestTextRunes(req)
+		c.parseStream(resp.Body, func(ev llm.StreamEvent, err error) bool {
+			if err == nil && ev.Type == llm.EventDone {
+				if dropErr := llm.CheckInputNotDropped(c.providerName, textRunes, ev.InputTokens+ev.CacheReadTokens); dropErr != nil {
+					ev.Type, ev.StopReason, ev.RawStopReason = llm.EventError, "", ""
+					return yield(ev, dropErr)
+				}
+			}
+			return yield(ev, err)
+		})
 	}
 }
 

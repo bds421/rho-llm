@@ -585,7 +585,7 @@ Classification helpers use `errors.As()`:
 | `IsRateLimited(err)` | StatusCode == 429 |
 | `IsOverloaded(err)` | StatusCode == 503 or 529 (Anthropic `overloaded_error`) |
 | `IsAuthError(err)` | StatusCode == 401 or 403 |
-| `IsContextLength(err)` | StatusCode 413, or another 4xx (not 429) / status-less stream error whose text matches one of ~25 overflow phrases (OpenAI, Anthropic, Gemini, xAI, Groq, OpenRouter, Together, llama.cpp, LM Studio, MiniMax, Kimi, DashScope, Z.ai), unless it reads as rate limiting |
+| `IsContextLength(err)` | `ErrInputDropped` (a completed turn with far fewer input tokens than the request's text, `inputdrop.go`; the Responses adapter checks it), StatusCode 413, or another 4xx (not 429) / status-less stream error whose text matches one of ~25 overflow phrases (OpenAI, Anthropic, Gemini, xAI, Groq, OpenRouter, Together, llama.cpp, LM Studio, MiniMax, Kimi, DashScope, Z.ai), unless it reads as rate limiting |
 | `IsQuotaExhausted(err)` | a 429 naming an exhausted quota or budget (`insufficient_quota`, "quota exceeded", Z.ai code 1308, …), or any response whose `Retry-After` exceeds `MaxRetryAfter`; not retryable on that key |
 | `IsRetryable(err)` | `APIError.Retryable == true` (429, 503, 529, 500, 502, 504, 408), overridden by the provider's `x-should-retry` header |
 

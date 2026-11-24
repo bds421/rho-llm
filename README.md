@@ -856,7 +856,7 @@ if err != nil {
     case llm.IsAuthError(err):
         // 401/403 - check API key
     case llm.IsContextLength(err):
-        // 413, or a 4xx overflow message from any host - input too long, truncate
+        // 413, a 4xx overflow message from any host, or ErrInputDropped - input too long, truncate
     case llm.IsQuotaExhausted(err):
         // quota/budget exhausted (resets in hours) - don't retry this key
     case llm.IsRetryable(err):
@@ -866,6 +866,16 @@ if err != nil {
     }
 }
 ```
+
+**Silently dropped input (OpenAI Responses).** OpenAI completes a turn whose
+input it discarded: on `gpt-5.4-mini`, a request with more than about 65,536
+tokens of text comes back `completed` with 8 to 231 input tokens, and the model
+answers an empty prompt. This happens however the text is shaped (one string,
+an `input_text` array, several parts). The Responses adapter turns such a turn
+into an error wrapping `llm.ErrInputDropped`, when the request carries at least
+100,000 characters of text and fewer than one input token per 16 characters
+comes back. It is not retryable and counts as `IsContextLength`. Other adapters
+can use the same check, `llm.CheckInputNotDropped(provider, llm.RequestTextRunes(req), tokens)`.
 
 ## Cost Estimation
 

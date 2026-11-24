@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **OpenAI Responses silently dropped a large input.** Above about 65,536
+  tokens of text, `gpt-5.4-mini` answers `completed` but counts 8 to 231 input
+  tokens: the whole input, system prompt included, is discarded and the model
+  answers an empty prompt. The text form makes no difference (one string, an
+  `input_text` array and two parts were all dropped live, 2026-11-24). The
+  Responses adapter now returns an error wrapping the new `llm.ErrInputDropped`
+  when a request with at least 100,000 characters of text comes back with fewer
+  than one input token per 16 characters, on `Complete` and `Stream`. The error
+  is not retryable and counts as `IsContextLength`. The check is exported
+  (`CheckInputNotDropped`, `RequestTextRunes`) for other adapters and callers.
+  Reported and bisected from the FH grading project.
+
 ## [0.21.0] - 2026-12-04
 
 ### Added

@@ -223,6 +223,9 @@ func IsAuthError(err error) bool {
 // client error (or a stream error without a status) whose text is a known
 // overflow message. A 429 never counts, whatever its text.
 func IsContextLength(err error) bool {
+	if errors.Is(err, ErrInputDropped) {
+		return true
+	}
 	var apiErr *APIError
 	if errors.As(err, &apiErr) {
 		switch {
