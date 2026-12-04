@@ -458,6 +458,33 @@ code execution requests). `Response.Iterations` is Anthropic's
 `usage.iterations` when the API sends it (compaction steps, refusal fallbacks);
 see [Cost Estimation](#cost-estimation).
 
+## Tool Search (Anthropic deferred tools)
+
+With many tools, send them all with `DeferLoading: true` and offer one search
+tool of your own that is not deferred. Its result names the tools it found as
+`tool_reference` parts; Anthropic expands each into its definition. The
+deferred definitions sit outside the cached prompt prefix, so loading a tool
+keeps the cache, and the tools array stays the same in every request.
+
+```go
+req.Tools = []llm.Tool{
+    {Name: "find_tools", Description: "Search the tools", InputSchema: findSchema, CacheControl: true},
+    {Name: "jira_search", Description: "Search Jira", InputSchema: jiraSchema, DeferLoading: true},
+}
+// The model called find_tools; answer with the tools it found:
+req.Messages = append(req.Messages,
+    llm.NewToolResultParts(call.ID, false, llm.NewToolReference("jira_search")))
+```
+
+Only a model with `CapabilityToolSearch` (Anthropic, Claude 4.5 and later)
+takes either; check `ResolveCapabilityProfile(cfg).Capabilities`. Every other
+provider refuses such a request before it is sent rather than drop the
+deferred tools or the references, and so does a request that marks a deferred
+tool with `CacheControl`, defers every tool, or references a tool it does not
+define (`ValidateToolSearch`). `NormalizeForProvider` does not translate them:
+before handing such a conversation to another provider, send the tools without
+`DeferLoading` and replace the references with text.
+
 ## Thinking & Reasoning
 
 Many modern models support reasoning (chain-of-thought) capabilities where they expose their internal thought processes before outputting the final answer. 

@@ -85,7 +85,7 @@ None open (B1–B37 shipped in v0.17.1, B15b and B31b in v0.17.2).
 - 🟢 **P4b — Message threads, rest — S.** A key pool that rotates keys costs one replay per
   rotation (a thread belongs to its key); the fallback-model (`fallback_message`) stream path is
   untested live; the 4m30s reuse window is a margin over the documented 5 minutes.
-- 🟢 Provider-reported cost; service-tier pricing [pi]. Deferred tool loading [pi].
+- 🟢 Provider-reported cost; service-tier pricing [pi].
 
 ## Tools & structured output
 - 🟡 **P9 — Streamed tool-call argument deltas — M.** Buffered today; pi streams with a

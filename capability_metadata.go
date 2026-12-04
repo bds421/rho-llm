@@ -29,13 +29,18 @@ const (
 	// honor an explicitly requested sampling temperature. Nil uses the provider
 	// default and does not require this capability.
 	CapabilityTemperature
+	// CapabilityToolSearch means the provider loads deferred tools itself:
+	// it takes Tool.DeferLoading and ContentToolReference parts in tool
+	// results (Anthropic tool search), so loading a tool keeps the cached
+	// prompt prefix. Without it a caller offers every tool it may call.
+	CapabilityToolSearch
 )
 
 const allCapabilities = CapabilitySet(
 	CapabilityChat | CapabilityStream | CapabilityTools | CapabilityStructuredOutput |
 		CapabilityVision | CapabilityDocumentInput | CapabilityEmbeddings | CapabilityBatch |
 		CapabilityImageGeneration | CapabilitySpeechSynthesis | CapabilityTranscription |
-		CapabilityReasoning | CapabilityTemperature,
+		CapabilityReasoning | CapabilityTemperature | CapabilityToolSearch,
 )
 
 // CapabilitySet is a compact set of Capability values.
@@ -88,6 +93,8 @@ func (capability Capability) String() string {
 		return "reasoning"
 	case CapabilityTemperature:
 		return "sampling_temperature"
+	case CapabilityToolSearch:
+		return "tool_search"
 	default:
 		return fmt.Sprintf("capability(%d)", capability)
 	}
@@ -230,6 +237,9 @@ func RequestCapabilities(req Request, stream bool) []Capability {
 	if req.Temperature != nil {
 		required = append(required, CapabilityTemperature)
 	}
+	if usesToolSearch(req) {
+		required = append(required, CapabilityToolSearch)
+	}
 	for _, message := range req.Messages {
 		for _, part := range message.Content {
 			switch part.Type {
@@ -253,6 +263,9 @@ func ValidateRequestCapabilities(cfg Config, req Request, stream bool) error {
 	if err := RequireCapabilitiesForModel(
 		cfg, req.Model, RequestCapabilities(effectiveReq, stream)...,
 	); err != nil {
+		return err
+	}
+	if err := ValidateToolSearch(req); err != nil {
 		return err
 	}
 
@@ -299,7 +312,7 @@ func appendCapability(values []Capability, value Capability) []Capability {
 func protocolCapabilityEnvelope(protocol string) CapabilitySet {
 	switch protocol {
 	case "anthropic":
-		return Capabilities(CapabilityChat, CapabilityStream, CapabilityTools, CapabilityStructuredOutput, CapabilityVision, CapabilityDocumentInput, CapabilityReasoning, CapabilityTemperature, CapabilityBatch)
+		return Capabilities(CapabilityChat, CapabilityStream, CapabilityTools, CapabilityStructuredOutput, CapabilityVision, CapabilityDocumentInput, CapabilityReasoning, CapabilityTemperature, CapabilityBatch, CapabilityToolSearch)
 	case "gemini":
 		return Capabilities(
 			CapabilityChat, CapabilityStream, CapabilityTools, CapabilityStructuredOutput,
@@ -369,8 +382,9 @@ func defaultChatCapabilities(info ModelInfo) CapabilitySet {
 	switch canonicalProvider(info.Provider) {
 	case "anthropic":
 		// Native PDF + vision, JSON-schema output (output_config.format) on every
-		// current Claude model; Message Batches for chat.
-		set |= Capabilities(CapabilityStructuredOutput, CapabilityVision, CapabilityDocumentInput, CapabilityBatch)
+		// current Claude model; Message Batches for chat; tool search on every
+		// registered model (Claude 4.5 and later; 4.1 and earlier are retired).
+		set |= Capabilities(CapabilityStructuredOutput, CapabilityVision, CapabilityDocumentInput, CapabilityBatch, CapabilityToolSearch)
 	case "gemini":
 		// Multimodal chat + batch; dedicated embedding/image models set their own bits.
 		// Gemini chat models accept audio natively, so they transcribe via generateContent.

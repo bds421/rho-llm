@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Tool search with deferred tools (Anthropic).** `Tool.DeferLoading` sends a
+  tool as `defer_loading: true`, and `NewToolReference` makes a
+  `tool_reference` part for a tool result, which a custom tool search returns
+  so the API expands the tools it found. A load keeps the cached prompt prefix,
+  as the deferred definitions sit outside it. The new `CapabilityToolSearch`
+  says which models take them: every registered Claude model, and a
+  deployment-scoped model that declares it. Every other provider refuses a
+  request with a deferred tool or a reference instead of dropping them, and
+  `ValidateToolSearch` refuses what the API answers with a 400 (a deferred tool
+  with `CacheControl`, every tool deferred, a reference to an undefined tool or
+  outside a successful tool result).
+
 ## [0.20.2] - 2026-11-24
 
 ### Added

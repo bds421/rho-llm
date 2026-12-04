@@ -147,6 +147,7 @@ type anthropicTool struct {
 	Description  string                 `json:"description"`
 	InputSchema  map[string]any         `json:"input_schema"`
 	CacheControl *anthropicCacheControl `json:"cache_control,omitempty"`
+	DeferLoading bool                   `json:"defer_loading,omitempty"`
 }
 
 // anthropicCacheControl represents the cache_control annotation.
@@ -604,6 +605,10 @@ func (c *Client) buildRequest(req llm.Request, stream bool) (anthropicRequest, e
 							if strings.TrimSpace(sub.Text) != "" {
 								blocks = append(blocks, map[string]any{"type": "text", "text": sub.Text})
 							}
+						case llm.ContentToolReference:
+							// A custom tool search's result: the API expands it into
+							// the deferred tool's definition (llm.ValidateToolSearch).
+							blocks = append(blocks, map[string]any{"type": "tool_reference", "tool_name": sub.ToolName})
 						case llm.ContentImage:
 							// An error result accepts only text blocks ("all
 							// content must be type `text` if `is_error` is true",
@@ -685,9 +690,10 @@ func (c *Client) buildRequest(req llm.Request, stream bool) (anthropicRequest, e
 				return anthropicRequest{}, err
 			}
 			at := anthropicTool{
-				Name:        tool.Name,
-				Description: tool.Description,
-				InputSchema: schema,
+				Name:         tool.Name,
+				Description:  tool.Description,
+				InputSchema:  schema,
+				DeferLoading: tool.DeferLoading,
 			}
 			if tool.CacheControl {
 				cc, err := cacheControl(tool.CacheTTL)

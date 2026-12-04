@@ -123,6 +123,12 @@ const (
 	// not describe, kept in ProviderBlock (BlockType names it) so a turn can be
 	// sent back unchanged to the same provider.
 	ContentProviderBlock ContentType = "provider_block"
+	// ContentToolReference names a deferred tool (Tool.DeferLoading) in
+	// ToolName. It goes only inside a tool result (ToolResultParts), where a
+	// custom tool search returns the tools it found; the provider then
+	// expands it into the tool's definition. Anthropic only
+	// (CapabilityToolSearch).
+	ContentToolReference ContentType = "tool_reference"
 )
 
 // EventType represents the type of a streaming event.
@@ -592,6 +598,12 @@ func NewToolResultParts(toolUseID string, isError bool, parts ...ContentPart) Me
 	}
 }
 
+// NewToolReference returns a tool_reference part naming a deferred tool,
+// for the parts of a custom tool search's result (NewToolResultParts).
+func NewToolReference(toolName string) ContentPart {
+	return ContentPart{Type: ContentToolReference, ToolName: toolName}
+}
+
 // ToolResultText returns the textual content of a tool-result part: ToolResultContent
 // if set, otherwise the concatenated text of ToolResultParts (images dropped).
 // Adapters without image-tool-result support call this to degrade gracefully.
@@ -684,6 +696,15 @@ type Tool struct {
 	CacheControl bool `json:"cache_control,omitempty"`
 	// CacheTTL: CacheTTL1h, or empty for the default five minutes.
 	CacheTTL string `json:"cache_ttl,omitempty"`
+
+	// DeferLoading (Anthropic tool search, CapabilityToolSearch) keeps the
+	// definition out of the model's context until a tool_reference part
+	// names it, in a tool result or a tool search result. The definition is
+	// still sent on every request and sits outside the cached prompt prefix,
+	// so loading it rewrites no cache. A deferred tool carries no
+	// CacheControl, and at least one tool of a request is not deferred.
+	// Providers without tool search reject it (ValidateRequestCapabilities).
+	DeferLoading bool `json:"defer_loading,omitempty"`
 }
 
 // ToolChoiceMode selects how the model may use the tools in a Request.
