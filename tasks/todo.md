@@ -187,23 +187,9 @@ None open (B1–B37 shipped in v0.17.1, B15b and B31b in v0.17.2).
   registry (missing today: Kimi, Meta, MiniMax, `gpt5.6-*`, `grok-build`). Keep the package
   tree only in ARCHITECTURE and the Config table only in README.
 - **D5 — Release bookkeeping — S.** The `v0.7.6` tag exists only locally (never pushed).
-- 🟠 **D7 — Tutorials for v0.19/v0.20 features, with thorough tests — M.** Update
-  `../rho-llm-tutorial` (pinning the new release): new modules or sections, each with offline
-  tests (httptest fakes, `-race`, hostile inputs) and gated live tests, for Gemini 4 long decode
-  and thinking levels (`xhigh`, `minimal`→`low`, `CachedContent` refusal), the
-  `gemini-interactions` preset, `Session` with `WithMessageThreads()` (delta turns, every
-  fallback), the Perplexity Agent API preset, and the GPT-6.2 / Gemini 4 registry rows. Wire the
-  new tests into the tutorial `Makefile` (`test-stress` or a new offline target) and fix D6 in
-  the same pass.
-- **D8 — Tutorial fixtures on retired IDs (2026-12-17 sweep).** Against this tree,
-  `28_gemini_frontier` fails offline: `refusals_test.go` and `thinking_test.go` use
-  `gemini-4-argon` and `gemini-2.5-flash` (use `gemini-4-carbon`/`-neon` and
-  `gemini-2.5-flash-lite`, which keeps sampling controls), and `main.go` calls
-  `gemini-2.5-flash`. `06_cost_and_registry` lists the `grok-code` alias (now the retired
-  error). Fix in the release DEV step; `test-stress`, 23-27 and 29 pass unchanged.
-- **D6 — Consumer repo.** `../rho-llm-tutorial/13_registry_deep` calls the removed
-  `GetAvailableModels` (4 sites) — breaks when the tutorials move to v0.17.x.
-
+- 🟢 **D7 — Tutorial for the GPT-6.2 rows — S.** Everything else from v0.19/v0.20 has tutorial
+  coverage (26-29); no tutorial test touches `gpt-6.2-sol` / `gpt-6.2-astra`, which the
+  2026-12-11 OpenAI retirements now point to. Needs a renewed OpenAI key for the live half.
 ---
 
 ## 🧹 Code health & tests

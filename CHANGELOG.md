@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.21.1] - 2026-12-17
+
 ### Added
 
 - **Gemini Transcribe 1** (`gemini-transcribe-1`, 2026-12-10): Google's drop-in
@@ -25,6 +27,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   GO-2026-7052), which `govulncheck` reports and CI fails on.
 - **Gemini 4 Carbon price** is $4 / $20 / $0.20 per 1M tokens (input / output /
   cache read) since its introductory rate ended on 2026-11-30.
+- **Docs** (D6, D8, most of D7). The tutorial moves to v0.21.1: fixtures off the
+  retired IDs, a Gemini Transcribe 1 column, the routed-Gemini retirement, and a
+  new tutorial 31 for `ErrInputDropped`. D6 (`GetAvailableModels`) was already
+  gone; D7 keeps only the GPT-6.2 rows.
 
 ### Removed
 
@@ -58,6 +64,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   is not retryable and counts as `IsContextLength`. The check is exported
   (`CheckInputNotDropped`, `RequestTextRunes`) for other adapters and callers.
   Reported and bisected from the FH grading project.
+- **`CheckInputNotDropped` overflowed on a huge token count.** It compared
+  `tokens*16` with the text size, so a count above `MaxInt/16` wrapped negative
+  and a turn reporting more tokens than its text could hold was flagged as
+  dropped. It now compares with `ceil(runes/16)` and reports that floor. Found
+  by the hostile tests of tutorial 31.
 
 ## [0.21.0] - 2026-12-04
 

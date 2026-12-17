@@ -1,6 +1,6 @@
 # rho/llm — Architecture
 
-> **Status:** Reflects the current implementation as of December 2026 (v0.21.0).
+> **Status:** Reflects the current implementation as of December 2026 (v0.21.1).
 
 ---
 
