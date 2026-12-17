@@ -23,24 +23,22 @@ None open (B1–B37 shipped in v0.17.1, B15b and B31b in v0.17.2).
 ---
 
 ## 📅 Dated — act on these dates (registry)
-- **2026-11-30** `claude-sonnet-4-5` retires (→ `claude-sonnet-5-5`). Opus 4.8 fast mode removed.
-- **2026-12-01** `gemini-2.5-pro` → routed to `gemini-3.8-flash`, `gemini-2.5-flash` → routed to
-  `gemini-3.5-flash-lite` (both then get the Gemini 3 request rules: no prefilled model turn,
-  strict thought signatures, `minimal` rejected on 3.8 Flash); `gpt-image-1.5`, `gpt-image-1-mini`;
-  `gemini-4-argon` and `gemini-4-carbon` prices double ($4 / $20 / $0.20).
-- **2026-12-11** `gpt-5`, `o3` (→ `gpt-6.1-sol`), `gpt-5-mini` (→ `gpt-6.1-terra`), `gpt-5-nano`
-  (→ `gpt-6-luna`), `gpt-5-pro`, `o3-pro` (→ `gpt-6.1-sol` with `reasoning.mode: pro`), per
-  developers.openai.com/api/docs/deprecations (2026-11-18). The `gpt5` alias points at
-  `gpt-5.6-sol` today. `o3-pro` already left `GET /v1/models` (2026-11-18).
 - **Late Dec 2026** Kimi K2 series (`kimi-k2.7-code`, still the `moonshot-cn`/`kimi-cn`
   default: confirm K3.1 Pro on api.moonshot.cn before switching).
-- **2027-01-01** `gemini-3.8-flash`, `gemini-3.6-flash` prices double.
+- **2027-01-01** `gemini-3.8-flash`, `gemini-3.6-flash` (and `gemini-3.7-flash`, routed to
+  3.8) prices double ($1.50 / $7.50 / $0.15).
+- **2027-01-12** Gemini 4 cache writes cost 1.25× base input (rows carry no Gemini write price).
+- **2027-01-22** `claude-opus-4-5` / `claude-opus-4-5-20251101` retire (→ `claude-opus-5-5`,
+  deprecations page 2026-11-23). Also repoint the `retiredModels` entries that name it today
+  (`claude-opus-4-0`, `-4-1`, `-4-1-20250805`, `-4-20250514`; the page lists `claude-opus-4-8`).
 - **2027-01-06** `tts-1`, `gpt-4o-mini-tts`. **2027-01-14** dated `gpt-4.1*` snapshots.
 - **2027-02-10** `gpt-image-2` (→ `gpt-image-2.6-{sunburst,flare}`; the `gpt-image-1` alias
   points at it). **2027-02-26** `whisper-1`, `gpt-4o-*transcribe`.
 - **2027-03-15** `gemini-2.5-flash-image`. **2027-04-01** `gpt-5.1`, `gpt-5.3-codex`,
   `gpt-5.4-nano`. **2027-04-30** `mistral-large-2512`, Mistral Medium 3.5
   (`mistral-medium-latest`). **2027-05-07** `gemini-3.1-flash-lite`.
+- **2027-06-01** `gpt-realtime-2` (→ `gpt-realtime-2.1`), `gpt-live-1` (→ `gpt-live-1.1`); not
+  registered, check the realtime presets/tutorials.
 - **2028-05-14** `gemini-embedding-001` (→ `gemini-embedding-2`).
 - Each retirement also needs a sweep of `../rho-llm-tutorial`.
 
@@ -118,9 +116,20 @@ None open (B1–B37 shipped in v0.17.1, B15b and B31b in v0.17.2).
 - 🟢 **R6 — Unconfirmed data.** OpenAI cache-read prices for `gpt-5.2`/`5.1`/`5`/`5-mini`/
   `5-nano`/`o3`; `gpt-image-2.5-*` prices; DashScope `qwen3-max`, `qwen3.5-omni-light`,
   `text-embedding-v2` missing from the 2026-11-07 price page; Nemotron 3 Ultra context (1,048,576 per build.nvidia.com) and
-  seven Fireworks rows with context 0; max output of Muse Spark/Wonder and Mistral Large 4;
+  seven Fireworks rows with context 0; `gemini-nano-banana-3` prices; max output of Muse Spark/Wonder and Mistral Large 4;
   Cohere `command-a-03-2025` price; Nano Banana limits (docs vs `GET /v1beta/models`
   disagree); Gemini 3.5/3.7 Flash are routed to 3.6/3.8 Flash (billing may differ).
+- 🟡 **R9 — Found 2026-12-17, not yet registered or acted on.**
+  - The OpenAI key in `../rho-llm-tutorial/.env` has expired: the 2026-12-11 retirements
+    were taken from the deprecations page only. Confirm them with `GET /v1/models` (and
+    look for new IDs) once it is renewed.
+  - OpenAI `gpt-6.3-astra` (2026-12-11, Responses + Chat Completions; no price on the
+    changelog), persistent reasoning beta, `video_read` tool.
+  - Gemini `gemini-decision-2` (2026-12-15, Decisions API like decision-1); TTS previews
+    shut down 2026-12-18 (not registered).
+  - xAI `grok-voice-2.0` marked deprecated; prices ≥200K prompt tokens double (R1).
+  - Mistral lists `mistral-large-4`, `mistral-medium-3.5` / `-2604`, `voxtral-*-3`,
+    `mistral-ocr-4(-1)`, `zai-glm-5-*` and `deepseek-v4-1-flash-1017` hosted models (R7).
 - 🟡 **R8 — Found 2026-11-18, not yet registered or acted on.**
   - Gemini: `gemini-decision-1` (Decisions API, `createDecision`; `models/{m}:createDecision`
     answers 404, path unknown), `antigravity-preview-*` (agent), `gemini-omni-1.2-flash`
@@ -186,6 +195,12 @@ None open (B1–B37 shipped in v0.17.1, B15b and B31b in v0.17.2).
   fallback), the Perplexity Agent API preset, and the GPT-6.2 / Gemini 4 registry rows. Wire the
   new tests into the tutorial `Makefile` (`test-stress` or a new offline target) and fix D6 in
   the same pass.
+- **D8 — Tutorial fixtures on retired IDs (2026-12-17 sweep).** Against this tree,
+  `28_gemini_frontier` fails offline: `refusals_test.go` and `thinking_test.go` use
+  `gemini-4-argon` and `gemini-2.5-flash` (use `gemini-4-carbon`/`-neon` and
+  `gemini-2.5-flash-lite`, which keeps sampling controls), and `main.go` calls
+  `gemini-2.5-flash`. `06_cost_and_registry` lists the `grok-code` alias (now the retired
+  error). Fix in the release DEV step; `test-stress`, 23-27 and 29 pass unchanged.
 - **D6 — Consumer repo.** `../rho-llm-tutorial/13_registry_deep` calls the removed
   `GetAvailableModels` (4 sites) — breaks when the tutorials move to v0.17.x.
 

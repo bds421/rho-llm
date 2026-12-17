@@ -250,7 +250,7 @@ func TestReasoningCapabilityMeansEffortIsEnforceable(t *testing.T) {
 	for _, cfg := range []Config{
 		{Provider: "openai", Model: "gpt-4.1-mini"},
 		{Provider: "minimax", Model: "MiniMax-M3.1-Flash"}, // thinking, but no control mapped
-		{Provider: "gemini", Model: "gemini-2.5-flash"},
+		{Provider: "gemini", Model: "gemini-2.5-flash-lite"},
 	} {
 		if err := ValidateRequestCapabilities(cfg, Request{ThinkingLevel: ThinkingLow}, false); err == nil {
 			t.Fatalf("provider=%q model=%q admitted unenforceable reasoning effort", cfg.Provider, cfg.Model)
@@ -293,7 +293,7 @@ func TestGeminiSamplingParamsRefused(t *testing.T) {
 	}
 	// A model that takes a temperature gets it typed; the top-level key is
 	// still a 400 there, so it is refused too.
-	old := Config{Provider: "gemini", Model: "gemini-2.5-flash", APIKey: "k"}
+	old := Config{Provider: "gemini", Model: "gemini-2.5-flash-lite", APIKey: "k"}
 	if err := ValidateRequestCapabilities(old, Request{SamplingParams: map[string]any{"top_k": 3}}, false); err == nil {
 		t.Error("gemini-2.5-flash accepted a top-level top_k (a 400 on the wire)")
 	}

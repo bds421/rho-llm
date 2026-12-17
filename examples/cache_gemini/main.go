@@ -35,7 +35,7 @@ import (
 
 const (
 	cacheAPIBase = "https://generativelanguage.googleapis.com/v1beta/cachedContents"
-	modelName    = "gemini-2.5-pro"
+	modelName    = "gemini-3.8-flash"
 	cacheTimeout = 30 * time.Second
 )
 

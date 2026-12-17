@@ -106,7 +106,7 @@ func c5Adapters() []c5Adapter {
 		{
 			name: "gemini",
 			newClient: func(b string) (llm.Client, error) {
-				return gemini.New(cfg("gemini", "gemini-2.5-flash", b))
+				return gemini.New(cfg("gemini", "gemini-2.5-flash-lite", b))
 			},
 			complete: func(u string) string {
 				return `{"candidates":[{"content":{"parts":[{"text":"hi"}]},"finishReason":"STOP"}]` + c5Field("usageMetadata", u) + `}`
@@ -801,7 +801,7 @@ func TestGeminiCachedContentField(t *testing.T) {
 
 	cfg := llm.Config{
 		Provider: "gemini",
-		Model:    "gemini-2.5-flash",
+		Model:    "gemini-2.5-flash-lite",
 		APIKey:   "test-key",
 		BaseURL:  srv.URL,
 	}
@@ -853,7 +853,7 @@ func TestGeminiCachedContentStream(t *testing.T) {
 
 	cfg := llm.Config{
 		Provider: "gemini",
-		Model:    "gemini-2.5-flash",
+		Model:    "gemini-2.5-flash-lite",
 		APIKey:   "test-key",
 		BaseURL:  srv.URL,
 	}

@@ -154,7 +154,7 @@ func TestBuildRequestEmptyTextSystemInstructionOmitted(t *testing.T) {
 // TestParseResponseThinkingParts verifies that parts with thought:true go to
 // resp.Thinking while non-thought parts go to resp.Content.
 func TestParseResponseThinkingParts(t *testing.T) {
-	c := &Client{config: llm.Config{Model: "gemini-2.5-flash"}, providerName: "gemini"}
+	c := &Client{config: llm.Config{Model: "gemini-2.5-flash-lite"}, providerName: "gemini"}
 
 	apiResp := &geminiResponse{
 		Candidates: []geminiCandidate{
@@ -171,7 +171,7 @@ func TestParseResponseThinkingParts(t *testing.T) {
 		},
 	}
 
-	resp := c.parseResponse(apiResp, "gemini-2.5-flash")
+	resp := c.parseResponse(apiResp, "gemini-2.5-flash-lite")
 
 	if resp.Content != "The answer is 42." {
 		t.Errorf("Content = %q, want %q", resp.Content, "The answer is 42.")
@@ -207,8 +207,8 @@ func TestParseResponseThoughtsTokenCount(t *testing.T) {
 		t.Errorf("ThoughtsTokenCount = %d, want 100", apiResp.UsageMetadata.ThoughtsTokenCount)
 	}
 
-	c := &Client{config: llm.Config{Model: "gemini-2.5-flash"}, providerName: "gemini"}
-	resp := c.parseResponse(&apiResp, "gemini-2.5-flash")
+	c := &Client{config: llm.Config{Model: "gemini-2.5-flash-lite"}, providerName: "gemini"}
+	resp := c.parseResponse(&apiResp, "gemini-2.5-flash-lite")
 
 	// OutputTokens maps to CandidatesTokenCount (excludes thinking)
 	if resp.OutputTokens != 5 {
@@ -262,7 +262,7 @@ func TestParseStreamThinkingParts(t *testing.T) {
 // it so the caller's intended output budget isn't starved.
 func TestBuildRequestMaxOutputTokensPaddedForThinkingModel(t *testing.T) {
 	c := &Client{
-		config:       llm.Config{Model: "gemini-2.5-flash"},
+		config:       llm.Config{Model: "gemini-2.5-flash-lite"},
 		providerName: "gemini",
 	}
 
@@ -318,7 +318,7 @@ func TestBuildRequestMaxOutputTokensPaddedForGemini3(t *testing.T) {
 // produce thinkingConfig — the API rejects it.
 func TestBuildRequestThinkingConfigSkippedForNativeThinkingModel(t *testing.T) {
 	c := &Client{
-		config:       llm.Config{Model: "gemini-2.5-flash"},
+		config:       llm.Config{Model: "gemini-2.5-flash-lite"},
 		providerName: "gemini",
 	}
 
@@ -579,8 +579,8 @@ func TestParseResponseFunctionCallReportsToolUseStopReason(t *testing.T) {
 		t.Fatalf("unmarshal: %v", err)
 	}
 
-	c := &Client{config: llm.Config{Model: "gemini-2.5-flash"}, providerName: "gemini"}
-	resp := c.parseResponse(&apiResp, "gemini-2.5-flash")
+	c := &Client{config: llm.Config{Model: "gemini-2.5-flash-lite"}, providerName: "gemini"}
+	resp := c.parseResponse(&apiResp, "gemini-2.5-flash-lite")
 
 	if len(resp.ToolCalls) != 1 {
 		t.Fatalf("ToolCalls = %d, want 1", len(resp.ToolCalls))
@@ -609,8 +609,8 @@ func TestParseResponseTextOnlyKeepsEndTurn(t *testing.T) {
 		t.Fatalf("unmarshal: %v", err)
 	}
 
-	c := &Client{config: llm.Config{Model: "gemini-2.5-flash"}, providerName: "gemini"}
-	resp := c.parseResponse(&apiResp, "gemini-2.5-flash")
+	c := &Client{config: llm.Config{Model: "gemini-2.5-flash-lite"}, providerName: "gemini"}
+	resp := c.parseResponse(&apiResp, "gemini-2.5-flash-lite")
 
 	if resp.StopReason != "end_turn" {
 		t.Errorf("StopReason = %q, want %q", resp.StopReason, "end_turn")
@@ -633,8 +633,8 @@ func TestParseResponseMaxTokensNotMaskedByToolCall(t *testing.T) {
 		t.Fatalf("unmarshal: %v", err)
 	}
 
-	c := &Client{config: llm.Config{Model: "gemini-2.5-flash"}, providerName: "gemini"}
-	resp := c.parseResponse(&apiResp, "gemini-2.5-flash")
+	c := &Client{config: llm.Config{Model: "gemini-2.5-flash-lite"}, providerName: "gemini"}
+	resp := c.parseResponse(&apiResp, "gemini-2.5-flash-lite")
 
 	if resp.StopReason != "max_tokens" {
 		t.Errorf("StopReason = %q, want %q", resp.StopReason, "max_tokens")

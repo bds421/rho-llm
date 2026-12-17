@@ -157,7 +157,7 @@ func TestStreamGarbageAfterDoneIgnored(t *testing.T) {
 			`data: {GARBAGE not json}`,
 		)
 		defer srv.Close()
-		c, _ := gemini.New(llm.Config{Provider: "gemini", Model: "gemini-2.5-flash", APIKey: "k", BaseURL: srv.URL, Timeout: 10 * time.Second})
+		c, _ := gemini.New(llm.Config{Provider: "gemini", Model: "gemini-2.5-flash-lite", APIKey: "k", BaseURL: srv.URL, Timeout: 10 * time.Second})
 		done, errs := drain(t, c)
 		if !done || errs != 0 {
 			t.Fatalf("done=%v errs=%d — trailing garbage after Done not ignored", done, errs)
@@ -457,7 +457,7 @@ func TestStreamTruncationYieldsError(t *testing.T) {
 			// no finishReason — turn truncated
 		)
 		defer srv.Close()
-		client, err := gemini.New(llm.Config{Provider: "gemini", Model: "gemini-2.5-flash", APIKey: "test-key", BaseURL: srv.URL, Timeout: 10 * time.Second})
+		client, err := gemini.New(llm.Config{Provider: "gemini", Model: "gemini-2.5-flash-lite", APIKey: "test-key", BaseURL: srv.URL, Timeout: 10 * time.Second})
 		if err != nil {
 			t.Fatalf("New: %v", err)
 		}
@@ -533,7 +533,7 @@ func TestGeminiMissingUsageReportsSentinel(t *testing.T) {
 		`data: {"candidates":[{"content":{"parts":[{"text":"hi"}],"role":"model"},"finishReason":"STOP"}]}`,
 	)
 	defer srv.Close()
-	client, err := gemini.New(llm.Config{Provider: "gemini", Model: "gemini-2.5-flash", APIKey: "test-key", BaseURL: srv.URL, Timeout: 10 * time.Second})
+	client, err := gemini.New(llm.Config{Provider: "gemini", Model: "gemini-2.5-flash-lite", APIKey: "test-key", BaseURL: srv.URL, Timeout: 10 * time.Second})
 	if err != nil {
 		t.Fatalf("New: %v", err)
 	}
@@ -564,7 +564,7 @@ func TestGeminiUsageOnEarlierChunkIsKept(t *testing.T) {
 		`data: {"candidates":[{"content":{"parts":[{"text":"!"}],"role":"model"},"finishReason":"STOP"}]}`,
 	)
 	defer srv.Close()
-	client, err := gemini.New(llm.Config{Provider: "gemini", Model: "gemini-2.5-flash", APIKey: "test-key", BaseURL: srv.URL, Timeout: 10 * time.Second})
+	client, err := gemini.New(llm.Config{Provider: "gemini", Model: "gemini-2.5-flash-lite", APIKey: "test-key", BaseURL: srv.URL, Timeout: 10 * time.Second})
 	if err != nil {
 		t.Fatalf("New: %v", err)
 	}
@@ -981,7 +981,7 @@ func streamFixtures() []streamFixture {
 		{
 			name: "gemini",
 			cfg: func(url string) llm.Config {
-				return llm.Config{Provider: "gemini", Model: "gemini-2.5-flash", APIKey: "k", BaseURL: url}
+				return llm.Config{Provider: "gemini", Model: "gemini-2.5-flash-lite", APIKey: "k", BaseURL: url}
 			},
 			chunks: append(repeat(`{"candidates":[{"content":{"role":"model","parts":[{"text":"a"}]}}]}`),
 				`{"candidates":[{"content":{"role":"model","parts":[{"text":"."}]},"finishReason":"STOP"}],"usageMetadata":{"promptTokenCount":1,"candidatesTokenCount":1}}`),
@@ -989,7 +989,7 @@ func streamFixtures() []streamFixture {
 		{
 			name: "openai_responses",
 			cfg: func(url string) llm.Config {
-				return llm.Config{Provider: "openai_responses", Model: "gpt-5", APIKey: "k", BaseURL: url}
+				return llm.Config{Provider: "openai_responses", Model: "gpt-6.2-sol", APIKey: "k", BaseURL: url}
 			},
 			chunks: append(repeat(`{"type":"response.output_text.delta","delta":"a"}`),
 				`{"type":"response.completed","response":{"id":"r","status":"completed","usage":{"input_tokens":1,"output_tokens":1}}}`),

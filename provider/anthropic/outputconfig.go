@@ -45,14 +45,12 @@ func thinkingDisplay(summary llm.ReasoningSummary) string {
 // Sonnet 4.5 and Haiku 4.5 reject effort altogether. Other models not in
 // adaptiveThinkingModels are unreviewed and pass through.
 var budgetEffort = map[string][]llm.Effort{
-	"claude-opus-4-6":            {llm.EffortLow, llm.EffortMedium, llm.EffortHigh, llm.EffortMax},
-	"claude-sonnet-4-6":          {llm.EffortLow, llm.EffortMedium, llm.EffortHigh, llm.EffortMax},
-	"claude-opus-4-5":            {llm.EffortLow, llm.EffortMedium, llm.EffortHigh},
-	"claude-opus-4-5-20251101":   {llm.EffortLow, llm.EffortMedium, llm.EffortHigh},
-	"claude-sonnet-4-5":          nil,
-	"claude-sonnet-4-5-20250929": nil,
-	"claude-haiku-4-5":           nil,
-	"claude-haiku-4-5-20251001":  nil,
+	"claude-opus-4-6":           {llm.EffortLow, llm.EffortMedium, llm.EffortHigh, llm.EffortMax},
+	"claude-sonnet-4-6":         {llm.EffortLow, llm.EffortMedium, llm.EffortHigh, llm.EffortMax},
+	"claude-opus-4-5":           {llm.EffortLow, llm.EffortMedium, llm.EffortHigh},
+	"claude-opus-4-5-20251101":  {llm.EffortLow, llm.EffortMedium, llm.EffortHigh},
+	"claude-haiku-4-5":          nil,
+	"claude-haiku-4-5-20251001": nil,
 }
 
 // requestEffort returns output_config.effort for req: the effort a

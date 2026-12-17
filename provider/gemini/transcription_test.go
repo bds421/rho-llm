@@ -227,7 +227,7 @@ func TestGeminiTranscribeAudioHostileResponses(t *testing.T) {
 }
 
 func TestGeminiChatModelsAdvertiseTranscriptionButModalityModelsDoNot(t *testing.T) {
-	for _, model := range []string{"gemini-3.5-flash-lite", "gemini-2.5-flash"} {
+	for _, model := range []string{"gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-4-carbon"} {
 		if err := llm.RequireCapabilities(llm.Config{Provider: "gemini", Model: model}, llm.CapabilityTranscription); err != nil {
 			t.Fatalf("%s: transcription rejected: %v", model, err)
 		}
@@ -239,8 +239,13 @@ func TestGeminiChatModelsAdvertiseTranscriptionButModalityModelsDoNot(t *testing
 
 func transcribeModelClient(t *testing.T, baseURL string) llm.ModalityClient {
 	t.Helper()
+	return transcribeModelClientFor(t, baseURL, "gemini-3.5-transcribe")
+}
+
+func transcribeModelClientFor(t *testing.T, baseURL, model string) llm.ModalityClient {
+	t.Helper()
 	client, err := llm.NewModalityClient(llm.Config{
-		Provider: "gemini", Model: "gemini-3.5-transcribe", APIKey: transcriptionKey,
+		Provider: "gemini", Model: model, APIKey: transcriptionKey,
 		BaseURL: baseURL + "/v1beta/models", DisableProxy: true, DisableRetries: true,
 		Timeout: 5 * time.Second,
 	})
@@ -290,6 +295,38 @@ func TestGeminiTranscribeModelUsesAudioTranscriptionConfig(t *testing.T) {
 	}
 	if got := config["customVocabulary"].([]any); len(got) != 2 || got[0] != "Weckerl" || got[1] != "Meal Prep" {
 		t.Fatalf("customVocabulary = %v (terms must be trimmed)", got)
+	}
+}
+
+// gemini-transcribe-1 (2026-12-10) is a drop-in upgrade of
+// gemini-3.5-transcribe: it must get the same dedicated request (audio part
+// only, hints in audioTranscriptionConfig), not the chat-model instruction,
+// and a free-text prompt is refused before dispatch.
+func TestGeminiTranscribe1IsADedicatedTranscriptionModel(t *testing.T) {
+	srv, capture := newTranscriptionServer(t, http.StatusOK,
+		`{"candidates":[{"finishReason":"STOP","content":{"parts":[{"audioTranscription":{"text":"Grüß Gott."}}]}}]}`)
+	client := transcribeModelClientFor(t, srv.URL, "gemini-transcribe-1")
+	if _, err := client.TranscribeAudio(context.Background(), llm.TranscriptionRequest{
+		Audio: tinyWAV, MediaType: "audio/wav", Prompt: "Transcribe this",
+	}); err == nil {
+		t.Fatal("a free-text prompt was accepted for a dedicated transcription model")
+	}
+	text, err := client.TranscribeAudio(context.Background(), llm.TranscriptionRequest{
+		Audio: tinyWAV, MediaType: "audio/wav", Vocabulary: []string{"Grüß Gott"},
+	})
+	if err != nil || text != "Grüß Gott." {
+		t.Fatalf("TranscribeAudio = %q, %v", text, err)
+	}
+	if !strings.HasSuffix(capture.path, "/gemini-transcribe-1:generateContent") {
+		t.Fatalf("path = %q", capture.path)
+	}
+	parts := capture.body["contents"].([]any)[0].(map[string]any)["parts"].([]any)
+	if len(parts) != 1 || parts[0].(map[string]any)["inlineData"] == nil {
+		t.Fatalf("dedicated model must get the audio part only, got %v", parts)
+	}
+	config, _ := capture.body["generationConfig"].(map[string]any)["audioTranscriptionConfig"].(map[string]any)
+	if got, _ := config["customVocabulary"].([]any); len(got) != 1 || got[0] != "Grüß Gott" {
+		t.Fatalf("customVocabulary = %v", config["customVocabulary"])
 	}
 }
 

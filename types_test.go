@@ -263,7 +263,7 @@ func TestContentImageValidation(t *testing.T) {
 		model    string
 	}{
 		{"anthropic", "anthropic", "claude-sonnet-4-6"},
-		{"gemini", "gemini", "gemini-2.5-flash"},
+		{"gemini", "gemini", "gemini-2.5-flash-lite"},
 		{"openai", "openai", "gpt-4"},
 	}
 
@@ -425,7 +425,7 @@ func TestContentImageGemini(t *testing.T) {
 
 	cfg := llm.Config{
 		Provider: "gemini",
-		Model:    "gemini-2.5-flash",
+		Model:    "gemini-2.5-flash-lite",
 		APIKey:   "test-key",
 		BaseURL:  srv.URL,
 	}
@@ -591,7 +591,7 @@ func TestContentImageMixedMessage(t *testing.T) {
 			`{"id":"msg_1","type":"message","role":"assistant","content":[{"type":"text","text":"mixed ok"}],"model":"claude-sonnet-4-6","stop_reason":"end_turn","usage":{"input_tokens":100,"output_tokens":5}}`,
 		},
 		{
-			"gemini", "gemini", "gemini-2.5-flash",
+			"gemini", "gemini", "gemini-2.5-flash-lite",
 			`{"candidates":[{"content":{"role":"model","parts":[{"text":"mixed ok"}]},"finishReason":"STOP"}],"usageMetadata":{"promptTokenCount":100,"candidatesTokenCount":5,"totalTokenCount":105}}`,
 		},
 		{

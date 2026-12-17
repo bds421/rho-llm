@@ -22,8 +22,6 @@ func TestEveryRegisteredGeminiChatModelHasASamplingDecision(t *testing.T) {
 		"gemini-3.1-pro-preview-customtools": {},
 		"gemini-3.1-flash-lite":              {},
 		"gemini-3-flash-preview":             {},
-		"gemini-2.5-pro":                     {},
-		"gemini-2.5-flash":                   {},
 		"gemini-2.5-flash-lite":              {},
 	}
 
@@ -88,8 +86,12 @@ func TestSeptember2026GeminiAdditionsRejectSampling(t *testing.T) {
 	}
 	// Positive anchor: an older model must still accept it, so this is not a
 	// blanket denial of every Gemini model.
-	if info, ok := modelRegistry["gemini-2.5-flash"]; ok && !supportsSamplingTemperature(info) {
-		t.Error("gemini-2.5-flash must still accept a sampling temperature")
+	info, ok := modelRegistry["gemini-2.5-flash-lite"]
+	if !ok {
+		t.Fatal("gemini-2.5-flash-lite is the positive anchor and must stay registered")
+	}
+	if !supportsSamplingTemperature(info) {
+		t.Error("gemini-2.5-flash-lite must still accept a sampling temperature")
 	}
 }
 

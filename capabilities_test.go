@@ -708,7 +708,7 @@ func TestModalityClientRejectsCorruptEmbeddingResult(t *testing.T) {
 
 func TestNewModalityClientFailsWithoutRegisteredProtocolDriver(t *testing.T) {
 	_, err := llm.NewModalityClient(llm.Config{
-		Provider: "anthropic", Model: "claude-sonnet-4-5", APIKey: "secret",
+		Provider: "anthropic", Model: "claude-sonnet-4-6", APIKey: "secret",
 	})
 	if err == nil {
 		t.Fatal("anthropic modality client unexpectedly succeeded without a registered driver")

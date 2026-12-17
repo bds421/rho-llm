@@ -7,6 +7,44 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Gemini Transcribe 1** (`gemini-transcribe-1`, 2026-12-10): Google's drop-in
+  upgrade of `gemini-3.5-transcribe`, up to 8 hours of audio, $1.25 / 1M audio
+  input and $7.50 / 1M output, 1,048,576 input / 262,144 output tokens, no
+  Batch. It gets the dedicated transcription request (audio only, hints in
+  `audioTranscriptionConfig`, a free-text prompt refused). Not run live yet.
+- **Nano Banana 3** (`gemini-nano-banana-3`, GA 2026-12-08, paid tier only):
+  image generation and Batch, 131,072 input tokens. No price yet (R6), like
+  Nano Banana 2.1.
+
+### Changed
+
+- **Go 1.26.12.** `go.mod` requires it: 1.26.11 leaves three `net/http`
+  vulnerabilities reachable from the HTTP clients (GO-2026-7049, GO-2026-7051,
+  GO-2026-7052), which `govulncheck` reports and CI fails on.
+- **Gemini 4 Carbon price** is $4 / $20 / $0.20 per 1M tokens (input / output /
+  cache read) since its introductory rate ended on 2026-11-30.
+
+### Removed
+
+- **Retired models, from the 2026-12-17 registry sweep.** Each ID moves to
+  `retiredModels`, so a request fails naming the replacement instead of the
+  provider's 404 (or, for a routed ID, instead of being priced at the old rate):
+  - Anthropic, retired 2026-11-30 (GET `/v1/models/{id}` answers 404):
+    `claude-sonnet-4-5` and `claude-sonnet-4-5-20250929` → `claude-sonnet-5-5`.
+  - xAI, end of life 2026-11-19 (404): `grok-build-0.1` → `grok-4.7` (xAI names
+    no successor; `grok-4.7` is the `xai` default). `grok-code-fast-1` now points
+    there too, and the `grok-code` / `grok-build` aliases give the retired error.
+  - Gemini, routed by Google to another model at that model's rates:
+    `gemini-2.5-pro` → `gemini-3.8-flash` and `gemini-2.5-flash` →
+    `gemini-3.5-flash-lite` (2026-12-01), `gemini-4-argon` → `gemini-4-carbon`
+    (2026-12-15).
+  - OpenAI, shut down 2026-12-11 (deprecations page; not checked live):
+    `gpt-5`, `gpt-5-pro`, `o3`, `o3-pro` → `gpt-6.2-sol`; `gpt-5-mini` →
+    `gpt-6.1-terra`; `gpt-5-nano` → `gpt-6-luna`. The `gpt5-mini` / `gpt5-nano`
+    aliases give the retired error.
+
 ### Fixed
 
 - **OpenAI Responses silently dropped a large input.** Above about 65,536

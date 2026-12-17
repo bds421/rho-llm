@@ -195,7 +195,7 @@ func TestResolveModelAlias(t *testing.T) {
 		{"gemini3.6", "gemini-3.6-flash"},
 		{"gemini3.5-lite", "gemini-3.5-flash-lite"},
 		{"gemini3.1-lite", "gemini-3.1-flash-lite"},
-		{"grok-code", "grok-build-0.1"},
+		{"grok-code", "grok-build-0.1"}, // retired; resolves to the retired error
 		{"grok-4.20-beta", "grok-4.20-0309-reasoning"},
 		{"mistral-large", "mistral-large-4-0"},
 		{"gemini-pro", "gemini-3.1-pro-preview"},
@@ -223,7 +223,7 @@ func TestProviderForModel(t *testing.T) {
 	}{
 		{"claude-sonnet-4-6", "anthropic"},
 		{"grok-4.20-0309-non-reasoning", "xai"},
-		{"gemini-2.5-flash", "gemini"},
+		{"gemini-2.5-flash-lite", "gemini"},
 		{"unknown-model", ""},
 	}
 
@@ -244,8 +244,8 @@ func TestModelInfoContextWindow(t *testing.T) {
 		"claude-opus-4-6", "claude-sonnet-4-6", "claude-haiku-4-5-20251001",
 		"gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna",
 		"muse-spark-1.2", "muse-spark-1.1",
-		"gemini-2.5-pro", "gemini-2.5-flash", "gemini-2.5-flash-lite",
-		"grok-4.5", "grok-4.3", "grok-build-0.1",
+		"gemini-2.5-flash-lite",
+		"grok-4.5", "grok-4.3",
 	}
 
 	for _, model := range modelsToCheck {
@@ -265,7 +265,7 @@ func TestModelInfoThinkingFlags(t *testing.T) {
 	// 1. API-controlled (SupportsThinking)
 	apiControlled := []string{
 		"claude-opus-5", "claude-sonnet-5", "claude-fable-5",
-		"claude-opus-4-6", "claude-sonnet-4-6", "claude-sonnet-4-5",
+		"claude-opus-4-6", "claude-sonnet-4-6",
 	}
 	for _, model := range apiControlled {
 		info, ok := llm.GetModelInfo(model)
@@ -276,7 +276,7 @@ func TestModelInfoThinkingFlags(t *testing.T) {
 
 	// 2. Intrinsic reasoning (Thinking)
 	intrinsic := []string{
-		"grok-4.3", "grok-4.20-0309-reasoning", "grok-build-0.1",
+		"grok-4.3", "grok-4.20-0309-reasoning",
 	}
 	for _, model := range intrinsic {
 		info, ok := llm.GetModelInfo(model)
@@ -287,7 +287,7 @@ func TestModelInfoThinkingFlags(t *testing.T) {
 
 	// 3. Intrinsic thinking (Gemini 2.5 — API rejects thinkingConfig)
 	gemini25 := []string{
-		"gemini-2.5-flash", "gemini-2.5-pro", "gemini-2.5-flash-lite",
+		"gemini-2.5-flash-lite",
 	}
 	for _, model := range gemini25 {
 		info, ok := llm.GetModelInfo(model)
@@ -410,11 +410,13 @@ func TestRetiredModelGivesActionableError(t *testing.T) {
 func TestLiveModelsStillRegistered(t *testing.T) {
 	for _, model := range []string{
 		"claude-sonnet-4-6",
-		"claude-sonnet-4-5",
+		// Live on 2026-12-17: the undated IDs answer GET /v1/models/{id} with
+		// 200 though the list shows only the dated ones.
 		"claude-opus-4-5",
 		"claude-haiku-4-5",
+		"gemini-2.5-flash-lite", "gemini-transcribe-1", "gemini-nano-banana-3",
 		// Live on 2026-11-10 (GET /v1/models, /v1/language-models).
-		"claude-fable-5-2", "grok-4.3", "grok-build-0.1", "grok-4.20-0309-reasoning",
+		"claude-fable-5-2", "grok-4.3", "grok-4.20-0309-reasoning",
 		"mistral-large-4-0", "mistral-large-2512",
 	} {
 		if _, ok := llm.GetModelInfo(model); !ok {
@@ -571,6 +573,82 @@ func TestRetiredOn20261118(t *testing.T) {
 	}
 }
 
+// The 2026-12-17 sweep: retired on Anthropic (2026-11-30), xAI (2026-11-19),
+// OpenAI (2026-12-11), or routed by Gemini to another model at that model's
+// rates (2026-12-01/-15). Each ID, its alias where one exists, and every
+// provider preset that serves it must give the retired error naming a
+// registered successor, and no registry row may linger.
+func TestRetiredOn20261217(t *testing.T) {
+	cases := []struct{ id, provider, want string }{
+		{"claude-sonnet-4-5", "anthropic", "claude-sonnet-5-5"},
+		{"claude-sonnet-4-5-20250929", "anthropic", "claude-sonnet-5-5"},
+		{"grok-build-0.1", "xai", "grok-4.7"},
+		{"grok-build", "xai", "grok-4.7"}, // alias
+		{"grok-code", "xai", "grok-4.7"},  // alias
+		{"grok-code-fast-1", "xai", "grok-4.7"},
+		{"gemini-2.5-pro", "gemini", "gemini-3.8-flash"},
+		{"gemini-2.5-flash", "gemini", "gemini-3.5-flash-lite"},
+		{"gemini-4-argon", "gemini", "gemini-4-carbon"},
+		{"gpt-5", "openai", "gpt-6.2-sol"},
+		{"gpt-5-pro", "openai", "gpt-6.2-sol"},
+		{"gpt-5-mini", "openai", "gpt-6.1-terra"},
+		{"gpt5-mini", "openai", "gpt-6.1-terra"}, // alias
+		{"gpt-5-nano", "openai", "gpt-6-luna"},
+		{"gpt5-nano", "openai", "gpt-6-luna"}, // alias
+		{"o3", "openai", "gpt-6.2-sol"},
+		{"o3-pro", "openai", "gpt-6.2-sol"},
+	}
+	for _, tc := range cases {
+		got, ok := llm.RetiredModelReplacement(tc.id)
+		if !ok || got != tc.want {
+			t.Errorf("RetiredModelReplacement(%q) = %q, %v; want %q", tc.id, got, ok, tc.want)
+		}
+		if info, listed := llm.GetModelInfo(llm.ResolveModelAlias(tc.id)); listed {
+			t.Errorf("%q is retired but still has a registry row: %+v", tc.id, info)
+		}
+		if info, ok := llm.GetModelInfo(tc.want); !ok || info.Provider != tc.provider {
+			t.Errorf("replacement %q for %q = %+v, %v; want a registered %s row", tc.want, tc.id, info, ok, tc.provider)
+		}
+		_, err := llm.ResolveCapabilityProfile(llm.Config{Provider: tc.provider, Model: tc.id})
+		if err == nil || !strings.Contains(err.Error(), "retired") || !strings.Contains(err.Error(), tc.want) {
+			t.Errorf("%s/%s: err = %v, want the retired error naming %s", tc.provider, tc.id, err, tc.want)
+		}
+		if c := llm.EstimateCost(llm.CostInput{Model: tc.id, InputTokens: 1_000_000}); c != 0 {
+			t.Errorf("EstimateCost(%s) = %v; a retired ID must not be priced at its old rate", tc.id, c)
+		}
+	}
+	// Only this sweep's IDs: other tests register retired IDs at runtime.
+	swept := map[string]bool{}
+	for _, tc := range cases {
+		swept[tc.id] = true
+	}
+	for _, provider := range []string{"anthropic", "xai", "gemini", "openai"} {
+		for _, m := range llm.ModelsByProvider(provider) {
+			if swept[m.ID] {
+				t.Errorf("ModelsByProvider(%s) still lists retired %q", provider, m.ID)
+			}
+		}
+	}
+}
+
+// Models added on 2026-12-17 (GET /v1beta/models limits, AI Studio pricing).
+func TestModelsAdded20261217(t *testing.T) {
+	tr, ok := llm.GetModelInfo("gemini-transcribe-1")
+	if !ok || tr.Provider != "gemini" || tr.MaxTokens != 262144 || tr.ContextWindow != 1048576 ||
+		tr.AudioInputPricePer1M != 1.25 || tr.OutputPricePer1M != 7.50 || tr.InputPricePer1M != 0 {
+		t.Errorf("gemini-transcribe-1 = %+v, %v", tr, ok)
+	}
+	if !tr.Capabilities.Supports(llm.CapabilityTranscription) || tr.Capabilities.Supports(llm.CapabilityChat) ||
+		tr.Capabilities.Supports(llm.CapabilityBatch) {
+		t.Errorf("gemini-transcribe-1 capabilities = %v; want transcription only (no Batch per GET /v1beta/models)", tr.Capabilities)
+	}
+	nb, ok := llm.GetModelInfo("gemini-nano-banana-3")
+	if !ok || nb.Provider != "gemini" || nb.ContextWindow != 131072 ||
+		!nb.Capabilities.Supports(llm.CapabilityImageGeneration) || nb.Capabilities.Supports(llm.CapabilityChat) {
+		t.Errorf("gemini-nano-banana-3 = %+v, %v", nb, ok)
+	}
+}
+
 // Models added on 2026-11-18: rows, prices (per 1M tokens) and aliases, each
 // from the provider's page (OpenAI model pages; Gemini what's-new pages and
 // GET /v1beta/models).
@@ -583,7 +661,8 @@ func TestModelsAdded20261118(t *testing.T) {
 	}{
 		{"gpt-6.2-sol", "openai", 128000, 2.00, 10.00, 0.10, 12.00},
 		{"gpt-6.2-astra", "openai", 128000, 8.00, 40.00, 0.40, 48.00},
-		{"gemini-4-carbon", "gemini", 32768, 2.00, 10.00, 0.10, 12.00},
+		// Carbon's introductory rate ended 2026-11-30 (AI Studio pricing, 2026-12-17).
+		{"gemini-4-carbon", "gemini", 32768, 4.00, 20.00, 0.20, 24.00},
 		{"gemini-4-hydrogen", "gemini", 65536, 1.50, 7.50, 0.075, 9.00},
 		// Added 2026-11-24 (blog.google + AI Studio pricing, GET /v1beta/models).
 		{"gemini-4-neon", "gemini", 65536, 3.00, 15.00, 0.15, 18.00},

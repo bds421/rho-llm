@@ -60,7 +60,7 @@ var retiredModels = map[string]string{
 	"grok-4-fast-non-reasoning":                 "grok-4.3",
 	"grok-4-1-fast-reasoning":                   "grok-4.3",
 	"grok-4-1-fast-non-reasoning":               "grok-4.3",
-	"grok-code-fast-1":                          "grok-build-0.1",
+	"grok-code-fast-1":                          "grok-4.7",
 	"claude-3-haiku-20240307":                   "claude-haiku-4-5",
 	"claude-opus-4-0":                           "claude-opus-4-5",
 	"claude-opus-4-1":                           "claude-opus-4-5",
@@ -104,6 +104,30 @@ var retiredModels = map[string]string{
 	// MiniMax retired M2.5 on 2026-11-18; platform.minimax.io/docs/guides/models-intro
 	// lists only MiniMax-M3.1-Flash and MiniMax-M3 (checked 2026-11-18).
 	"MiniMax-M2.5": "MiniMax-M3.1-Flash",
+	// Anthropic retired Sonnet 4.5 on 2026-11-30 (platform.claude.com/docs/en/
+	// about-claude/model-deprecations; GET /v1/models/{id} answers 404, checked
+	// 2026-12-17).
+	"claude-sonnet-4-5":          "claude-sonnet-5-5",
+	"claude-sonnet-4-5-20250929": "claude-sonnet-5-5",
+	// xAI: grok-build-0.1 reached end of life on 2026-11-19 (docs.grok.com/docs/
+	// release-notes; GET /v1/models/{id} answers 404, checked 2026-12-17). xAI
+	// names no successor; grok-4.7 is the current flagship and the xai default.
+	"grok-build-0.1": "grok-4.7",
+	// Gemini routes these to another model at that model's rates
+	// (aistudio.google.com/docs/changelog, 2026-12-01; gemini-4-argon from
+	// 2026-12-15, new projects cannot call it). The ID still answers, but bills
+	// as the target, so the old row's price would be wrong.
+	"gemini-2.5-pro":   "gemini-3.8-flash",
+	"gemini-2.5-flash": "gemini-3.5-flash-lite",
+	"gemini-4-argon":   "gemini-4-carbon",
+	// OpenAI shut these down on 2026-12-11 (developers.openai.com/api/docs/
+	// deprecations, read 2026-12-17; replacements as listed there).
+	"gpt-5":      "gpt-6.2-sol",
+	"gpt-5-pro":  "gpt-6.2-sol",
+	"gpt-5-mini": "gpt-6.1-terra",
+	"gpt-5-nano": "gpt-6-luna",
+	"o3":         "gpt-6.2-sol",
+	"o3-pro":     "gpt-6.2-sol",
 }
 
 // RetiredModelReplacement reports whether model has been retired by its
@@ -132,20 +156,18 @@ var modelRegistry = map[string]ModelInfo{
 	"claude-opus-5-5":   {ID: "claude-opus-5-5", Provider: "anthropic", MaxTokens: 128000, ContextWindow: 1000000, InputPricePer1M: 4.00, OutputPricePer1M: 20.00, CacheWritePricePer1M: 5.00, CacheWrite1hPricePer1M: 8.00, CacheReadPricePer1M: 0.20, WebSearchPricePer1K: 10.00, SupportsThinking: true, Label: "Opus 5.5"},
 	"claude-sonnet-5-5": {ID: "claude-sonnet-5-5", Provider: "anthropic", MaxTokens: 128000, ContextWindow: 1000000, InputPricePer1M: 2.00, OutputPricePer1M: 10.00, CacheWritePricePer1M: 2.50, CacheWrite1hPricePer1M: 4.00, CacheReadPricePer1M: 0.10, WebSearchPricePer1K: 10.00, SupportsThinking: true, Label: "Sonnet 5.5"},
 	// Haiku 5.5 prompts over 100K tokens cost 5× (not modeled; short-prompt rates).
-	"claude-haiku-5-5":           {ID: "claude-haiku-5-5", Provider: "anthropic", MaxTokens: 128000, ContextWindow: 1000000, InputPricePer1M: 0.10, OutputPricePer1M: 0.50, CacheWritePricePer1M: 0.125, CacheWrite1hPricePer1M: 0.20, CacheReadPricePer1M: 0.01, WebSearchPricePer1K: 10.00, SupportsThinking: true, Label: "Haiku 5.5"},
-	"claude-fable-5":             {ID: "claude-fable-5", Provider: "anthropic", MaxTokens: 128000, ContextWindow: 1000000, InputPricePer1M: 10.00, OutputPricePer1M: 50.00, CacheWritePricePer1M: 12.50, CacheWrite1hPricePer1M: 20.00, CacheReadPricePer1M: 1.00, WebSearchPricePer1K: 10.00, SupportsThinking: true, Label: "Fable 5"},
-	"claude-opus-5":              {ID: "claude-opus-5", Provider: "anthropic", MaxTokens: 128000, ContextWindow: 1000000, InputPricePer1M: 5.00, OutputPricePer1M: 25.00, CacheWritePricePer1M: 6.25, CacheWrite1hPricePer1M: 10.00, CacheReadPricePer1M: 0.50, WebSearchPricePer1K: 10.00, SupportsThinking: true, Label: "Opus 5"},
-	"claude-sonnet-5":            {ID: "claude-sonnet-5", Provider: "anthropic", MaxTokens: 128000, ContextWindow: 1000000, InputPricePer1M: 2.00, OutputPricePer1M: 10.00, CacheWritePricePer1M: 2.50, CacheWrite1hPricePer1M: 4.00, CacheReadPricePer1M: 0.20, WebSearchPricePer1K: 10.00, SupportsThinking: true, Label: "Sonnet 5"},
-	"claude-opus-4-8":            {ID: "claude-opus-4-8", Provider: "anthropic", MaxTokens: 128000, ContextWindow: 1000000, InputPricePer1M: 5.00, OutputPricePer1M: 25.00, CacheWritePricePer1M: 6.25, CacheWrite1hPricePer1M: 10.00, CacheReadPricePer1M: 0.50, WebSearchPricePer1K: 10.00, SupportsThinking: true, Label: "Opus 4.8"},
-	"claude-opus-4-7":            {ID: "claude-opus-4-7", Provider: "anthropic", MaxTokens: 128000, ContextWindow: 1000000, InputPricePer1M: 5.00, OutputPricePer1M: 25.00, CacheWritePricePer1M: 6.25, CacheWrite1hPricePer1M: 10.00, CacheReadPricePer1M: 0.50, WebSearchPricePer1K: 10.00, SupportsThinking: true, Label: "Opus 4.7"},
-	"claude-opus-4-6":            {ID: "claude-opus-4-6", Provider: "anthropic", MaxTokens: 128000, ContextWindow: 1000000, InputPricePer1M: 5.00, OutputPricePer1M: 25.00, CacheWritePricePer1M: 6.25, CacheWrite1hPricePer1M: 10.00, CacheReadPricePer1M: 0.50, WebSearchPricePer1K: 10.00, SupportsThinking: true, Label: "Opus 4.6"},
-	"claude-opus-4-5":            {ID: "claude-opus-4-5", Provider: "anthropic", MaxTokens: 64000, ContextWindow: 200000, InputPricePer1M: 5.00, OutputPricePer1M: 25.00, CacheWritePricePer1M: 6.25, CacheWrite1hPricePer1M: 10.00, CacheReadPricePer1M: 0.50, WebSearchPricePer1K: 10.00, SupportsThinking: true, Label: "Opus 4.5"},
-	"claude-opus-4-5-20251101":   {ID: "claude-opus-4-5-20251101", Provider: "anthropic", MaxTokens: 64000, ContextWindow: 200000, InputPricePer1M: 5.00, OutputPricePer1M: 25.00, CacheWritePricePer1M: 6.25, CacheWrite1hPricePer1M: 10.00, CacheReadPricePer1M: 0.50, WebSearchPricePer1K: 10.00, SupportsThinking: true, Label: "Opus 4.5 (Nov)"},
-	"claude-sonnet-4-6":          {ID: "claude-sonnet-4-6", Provider: "anthropic", MaxTokens: 128000, ContextWindow: 1000000, InputPricePer1M: 3.00, OutputPricePer1M: 15.00, CacheWritePricePer1M: 3.75, CacheWrite1hPricePer1M: 6.00, CacheReadPricePer1M: 0.30, WebSearchPricePer1K: 10.00, SupportsThinking: true, Label: "Sonnet 4.6"},
-	"claude-sonnet-4-5":          {ID: "claude-sonnet-4-5", Provider: "anthropic", MaxTokens: 64000, ContextWindow: 200000, InputPricePer1M: 3.00, OutputPricePer1M: 15.00, CacheWritePricePer1M: 3.75, CacheWrite1hPricePer1M: 6.00, CacheReadPricePer1M: 0.30, WebSearchPricePer1K: 10.00, SupportsThinking: true, Label: "Sonnet 4.5"},
-	"claude-sonnet-4-5-20250929": {ID: "claude-sonnet-4-5-20250929", Provider: "anthropic", MaxTokens: 64000, ContextWindow: 200000, InputPricePer1M: 3.00, OutputPricePer1M: 15.00, CacheWritePricePer1M: 3.75, CacheWrite1hPricePer1M: 6.00, CacheReadPricePer1M: 0.30, WebSearchPricePer1K: 10.00, SupportsThinking: true, Label: "Sonnet 4.5 (Sep)"},
-	"claude-haiku-4-5-20251001":  {ID: "claude-haiku-4-5-20251001", Provider: "anthropic", MaxTokens: 64000, ContextWindow: 200000, InputPricePer1M: 1.00, OutputPricePer1M: 5.00, CacheWritePricePer1M: 1.25, CacheWrite1hPricePer1M: 2.00, CacheReadPricePer1M: 0.10, WebSearchPricePer1K: 10.00, SupportsThinking: true, Label: "Haiku 4.5"},
-	"claude-haiku-4-5":           {ID: "claude-haiku-4-5", Provider: "anthropic", MaxTokens: 64000, ContextWindow: 200000, InputPricePer1M: 1.00, OutputPricePer1M: 5.00, CacheWritePricePer1M: 1.25, CacheWrite1hPricePer1M: 2.00, CacheReadPricePer1M: 0.10, WebSearchPricePer1K: 10.00, SupportsThinking: true, Label: "Haiku 4.5"},
+	"claude-haiku-5-5":          {ID: "claude-haiku-5-5", Provider: "anthropic", MaxTokens: 128000, ContextWindow: 1000000, InputPricePer1M: 0.10, OutputPricePer1M: 0.50, CacheWritePricePer1M: 0.125, CacheWrite1hPricePer1M: 0.20, CacheReadPricePer1M: 0.01, WebSearchPricePer1K: 10.00, SupportsThinking: true, Label: "Haiku 5.5"},
+	"claude-fable-5":            {ID: "claude-fable-5", Provider: "anthropic", MaxTokens: 128000, ContextWindow: 1000000, InputPricePer1M: 10.00, OutputPricePer1M: 50.00, CacheWritePricePer1M: 12.50, CacheWrite1hPricePer1M: 20.00, CacheReadPricePer1M: 1.00, WebSearchPricePer1K: 10.00, SupportsThinking: true, Label: "Fable 5"},
+	"claude-opus-5":             {ID: "claude-opus-5", Provider: "anthropic", MaxTokens: 128000, ContextWindow: 1000000, InputPricePer1M: 5.00, OutputPricePer1M: 25.00, CacheWritePricePer1M: 6.25, CacheWrite1hPricePer1M: 10.00, CacheReadPricePer1M: 0.50, WebSearchPricePer1K: 10.00, SupportsThinking: true, Label: "Opus 5"},
+	"claude-sonnet-5":           {ID: "claude-sonnet-5", Provider: "anthropic", MaxTokens: 128000, ContextWindow: 1000000, InputPricePer1M: 2.00, OutputPricePer1M: 10.00, CacheWritePricePer1M: 2.50, CacheWrite1hPricePer1M: 4.00, CacheReadPricePer1M: 0.20, WebSearchPricePer1K: 10.00, SupportsThinking: true, Label: "Sonnet 5"},
+	"claude-opus-4-8":           {ID: "claude-opus-4-8", Provider: "anthropic", MaxTokens: 128000, ContextWindow: 1000000, InputPricePer1M: 5.00, OutputPricePer1M: 25.00, CacheWritePricePer1M: 6.25, CacheWrite1hPricePer1M: 10.00, CacheReadPricePer1M: 0.50, WebSearchPricePer1K: 10.00, SupportsThinking: true, Label: "Opus 4.8"},
+	"claude-opus-4-7":           {ID: "claude-opus-4-7", Provider: "anthropic", MaxTokens: 128000, ContextWindow: 1000000, InputPricePer1M: 5.00, OutputPricePer1M: 25.00, CacheWritePricePer1M: 6.25, CacheWrite1hPricePer1M: 10.00, CacheReadPricePer1M: 0.50, WebSearchPricePer1K: 10.00, SupportsThinking: true, Label: "Opus 4.7"},
+	"claude-opus-4-6":           {ID: "claude-opus-4-6", Provider: "anthropic", MaxTokens: 128000, ContextWindow: 1000000, InputPricePer1M: 5.00, OutputPricePer1M: 25.00, CacheWritePricePer1M: 6.25, CacheWrite1hPricePer1M: 10.00, CacheReadPricePer1M: 0.50, WebSearchPricePer1K: 10.00, SupportsThinking: true, Label: "Opus 4.6"},
+	"claude-opus-4-5":           {ID: "claude-opus-4-5", Provider: "anthropic", MaxTokens: 64000, ContextWindow: 200000, InputPricePer1M: 5.00, OutputPricePer1M: 25.00, CacheWritePricePer1M: 6.25, CacheWrite1hPricePer1M: 10.00, CacheReadPricePer1M: 0.50, WebSearchPricePer1K: 10.00, SupportsThinking: true, Label: "Opus 4.5"},
+	"claude-opus-4-5-20251101":  {ID: "claude-opus-4-5-20251101", Provider: "anthropic", MaxTokens: 64000, ContextWindow: 200000, InputPricePer1M: 5.00, OutputPricePer1M: 25.00, CacheWritePricePer1M: 6.25, CacheWrite1hPricePer1M: 10.00, CacheReadPricePer1M: 0.50, WebSearchPricePer1K: 10.00, SupportsThinking: true, Label: "Opus 4.5 (Nov)"},
+	"claude-sonnet-4-6":         {ID: "claude-sonnet-4-6", Provider: "anthropic", MaxTokens: 128000, ContextWindow: 1000000, InputPricePer1M: 3.00, OutputPricePer1M: 15.00, CacheWritePricePer1M: 3.75, CacheWrite1hPricePer1M: 6.00, CacheReadPricePer1M: 0.30, WebSearchPricePer1K: 10.00, SupportsThinking: true, Label: "Sonnet 4.6"},
+	"claude-haiku-4-5-20251001": {ID: "claude-haiku-4-5-20251001", Provider: "anthropic", MaxTokens: 64000, ContextWindow: 200000, InputPricePer1M: 1.00, OutputPricePer1M: 5.00, CacheWritePricePer1M: 1.25, CacheWrite1hPricePer1M: 2.00, CacheReadPricePer1M: 0.10, WebSearchPricePer1K: 10.00, SupportsThinking: true, Label: "Haiku 4.5"},
+	"claude-haiku-4-5":          {ID: "claude-haiku-4-5", Provider: "anthropic", MaxTokens: 64000, ContextWindow: 200000, InputPricePer1M: 1.00, OutputPricePer1M: 5.00, CacheWritePricePer1M: 1.25, CacheWrite1hPricePer1M: 2.00, CacheReadPricePer1M: 0.10, WebSearchPricePer1K: 10.00, SupportsThinking: true, Label: "Haiku 4.5"},
 
 	// xAI / Grok — from docs.x.ai/developers/models (2026-10-31), prices rechecked
 	// against GET /v1/language-models on 2026-11-10. The 4.20 beta slugs are
@@ -159,12 +181,12 @@ var modelRegistry = map[string]ModelInfo{
 	"grok-4.20-0309-reasoning":     {ID: "grok-4.20-0309-reasoning", Provider: "xai", ContextWindow: 1000000, InputPricePer1M: 1.25, OutputPricePer1M: 2.50, CacheReadPricePer1M: 0.20, Thinking: true, Label: "Grok 4.20 R"},
 	"grok-4.20-0309-non-reasoning": {ID: "grok-4.20-0309-non-reasoning", Provider: "xai", ContextWindow: 1000000, InputPricePer1M: 1.25, OutputPricePer1M: 2.50, CacheReadPricePer1M: 0.20, Label: "Grok 4.20"},
 	"grok-4.20-multi-agent-0309":   {ID: "grok-4.20-multi-agent-0309", Provider: "xai", ContextWindow: 1000000, InputPricePer1M: 1.25, OutputPricePer1M: 2.50, CacheReadPricePer1M: 0.20, Thinking: true, Label: "Grok 4.20 Agent"},
-	"grok-build-0.1":               {ID: "grok-build-0.1", Provider: "xai", ContextWindow: 256000, InputPricePer1M: 1.00, OutputPricePer1M: 2.00, CacheReadPricePer1M: 0.20, Thinking: true, Label: "Grok Build 0.1"},
 
 	// Gemini — from ai.google.dev/gemini-api/docs/pricing and /models (2026-10-31)
 	// Prices are standard tier (<=200K context). Long-context tier (>200K) roughly doubles.
-	// Introductory rates: gemini-4-argon and gemini-4-carbon double from 2026-12-01
-	// ($4 / $20 / $0.20); gemini-3.8-flash and gemini-3.6-flash double from 2027-01-01.
+	// gemini-4-carbon's introductory rate ended 2026-11-30; $4 / $20 / $0.20 since
+	// 2026-12-01 (aistudio.google.com/docs/pricing, read 2026-12-17).
+	// Introductory rates: gemini-3.8-flash and gemini-3.6-flash double from 2027-01-01.
 	// Gemini 4 (aistudio.google.com/docs/whats-new-gemini-4-carbon and -hydrogen,
 	// GET /v1beta/models, 2026-11-18): MaxTokens is the per-request outputTokenLimit
 	// (32,768 Carbon/Argon, 65,536 Hydrogen); long decode continues past it up to
@@ -172,10 +194,9 @@ var modelRegistry = map[string]ModelInfo{
 	// AudioInputPricePer1M from ai.google.dev/gemini-api/docs/pricing (fetched 2026-10-07,
 	// page "last updated 2026-10-07"): set only where the page lists the audio rate
 	// (an explicit "(audio)" price, or one price for all input modalities).
-	"gemini-4-carbon":                    {ID: "gemini-4-carbon", Provider: "gemini", MaxTokens: 32768, ContextWindow: 1048576, InputPricePer1M: 2.00, OutputPricePer1M: 10.00, CacheReadPricePer1M: 0.10, SupportsThinking: true, ThoughtSignature: true, Label: "Gemini 4 Carbon"},
+	"gemini-4-carbon":                    {ID: "gemini-4-carbon", Provider: "gemini", MaxTokens: 32768, ContextWindow: 1048576, InputPricePer1M: 4.00, OutputPricePer1M: 20.00, CacheReadPricePer1M: 0.20, SupportsThinking: true, ThoughtSignature: true, Label: "Gemini 4 Carbon"},
 	"gemini-4-neon":                      {ID: "gemini-4-neon", Provider: "gemini", MaxTokens: 65536, ContextWindow: 1048576, InputPricePer1M: 3.00, OutputPricePer1M: 15.00, CacheReadPricePer1M: 0.15, SupportsThinking: true, ThoughtSignature: true, Label: "Gemini 4 Neon"},
 	"gemini-4-hydrogen":                  {ID: "gemini-4-hydrogen", Provider: "gemini", MaxTokens: 65536, ContextWindow: 1048576, InputPricePer1M: 1.50, OutputPricePer1M: 7.50, CacheReadPricePer1M: 0.075, SupportsThinking: true, ThoughtSignature: true, Label: "Gemini 4 Hydrogen"},
-	"gemini-4-argon":                     {ID: "gemini-4-argon", Provider: "gemini", MaxTokens: 32768, ContextWindow: 1048576, InputPricePer1M: 2.00, OutputPricePer1M: 10.00, CacheReadPricePer1M: 0.10, SupportsThinking: true, ThoughtSignature: true, Label: "Gemini 4 Argon"},
 	"gemini-3.8-flash":                   {ID: "gemini-3.8-flash", Provider: "gemini", MaxTokens: 65536, ContextWindow: 1048576, InputPricePer1M: 0.75, OutputPricePer1M: 3.75, CacheReadPricePer1M: 0.075, SupportsThinking: true, ThoughtSignature: true, Label: "Gemini 3.8 Flash"},
 	"gemini-3.7-flash":                   {ID: "gemini-3.7-flash", Provider: "gemini", MaxTokens: 65536, ContextWindow: 1048576, InputPricePer1M: 0.75, OutputPricePer1M: 3.75, CacheReadPricePer1M: 0.075, SupportsThinking: true, ThoughtSignature: true, Label: "Gemini 3.7 Flash"},
 	"gemini-3.6-flash":                   {ID: "gemini-3.6-flash", Provider: "gemini", MaxTokens: 65536, ContextWindow: 1048576, InputPricePer1M: 0.75, OutputPricePer1M: 3.75, CacheReadPricePer1M: 0.075, SupportsThinking: true, ThoughtSignature: true, Label: "Gemini 3.6 Flash"},
@@ -185,8 +206,6 @@ var modelRegistry = map[string]ModelInfo{
 	"gemini-3.1-pro-preview-customtools": {ID: "gemini-3.1-pro-preview-customtools", Provider: "gemini", MaxTokens: 65536, ContextWindow: 1048576, InputPricePer1M: 2.00, OutputPricePer1M: 12.00, CacheReadPricePer1M: 0.20, SupportsThinking: true, ThoughtSignature: true, Label: "Gemini 3.1 Pro (custom tools)"},
 	"gemini-3.1-flash-lite":              {ID: "gemini-3.1-flash-lite", Provider: "gemini", MaxTokens: 65536, ContextWindow: 1048576, InputPricePer1M: 0.25, OutputPricePer1M: 1.50, CacheReadPricePer1M: 0.025, SupportsThinking: true, ThoughtSignature: true, AudioInputPricePer1M: 0.50, Label: "Gemini 3.1 Flash Lite"},
 	"gemini-3-flash-preview":             {ID: "gemini-3-flash-preview", Provider: "gemini", MaxTokens: 65536, ContextWindow: 1048576, InputPricePer1M: 0.50, OutputPricePer1M: 3.00, CacheReadPricePer1M: 0.05, SupportsThinking: true, ThoughtSignature: true, AudioInputPricePer1M: 1.00, Label: "Gemini 3 Flash"},
-	"gemini-2.5-pro":                     {ID: "gemini-2.5-pro", Provider: "gemini", MaxTokens: 65536, ContextWindow: 1048576, InputPricePer1M: 1.25, OutputPricePer1M: 10.00, CacheReadPricePer1M: 0.125, Thinking: true, Label: "Gemini 2.5 Pro"},
-	"gemini-2.5-flash":                   {ID: "gemini-2.5-flash", Provider: "gemini", MaxTokens: 65536, ContextWindow: 1048576, InputPricePer1M: 0.30, OutputPricePer1M: 2.50, CacheReadPricePer1M: 0.03, Thinking: true, AudioInputPricePer1M: 1.00, Label: "Gemini 2.5 Flash"},
 	"gemini-2.5-flash-lite":              {ID: "gemini-2.5-flash-lite", Provider: "gemini", MaxTokens: 65536, ContextWindow: 1048576, InputPricePer1M: 0.10, OutputPricePer1M: 0.40, CacheReadPricePer1M: 0.01, Thinking: true, AudioInputPricePer1M: 0.30, Label: "Flash Lite"},
 	// Gemini non-chat modality models (explicit capabilities; not chat defaults).
 	"gemini-embedding-001":        {ID: "gemini-embedding-001", Provider: "gemini", ContextWindow: 2048, InputPricePer1M: 0.15, Capabilities: CapabilitySet(CapabilityEmbeddings | CapabilityBatch), Label: "Gemini Embedding"},
@@ -196,12 +215,20 @@ var modelRegistry = map[string]ModelInfo{
 	"gemini-3.1-flash-image":      {ID: "gemini-3.1-flash-image", Provider: "gemini", ContextWindow: 131072, Capabilities: CapabilitySet(CapabilityImageGeneration | CapabilityBatch), Label: "Gemini 3.1 Flash Image (Nano Banana 2)"},
 	"gemini-3.1-flash-lite-image": {ID: "gemini-3.1-flash-lite-image", Provider: "gemini", ContextWindow: 65536, Capabilities: CapabilitySet(CapabilityImageGeneration | CapabilityBatch), Label: "Gemini 3.1 Flash Lite Image (Nano Banana 2 Lite)"},
 	"gemini-nano-banana-2.1":      {ID: "gemini-nano-banana-2.1", Provider: "gemini", ContextWindow: 131072, Capabilities: CapabilitySet(CapabilityImageGeneration | CapabilityBatch), Label: "Nano Banana 2.1"},
-	"gemini-3-pro-image-preview":  {ID: "gemini-3-pro-image-preview", Provider: "gemini", ContextWindow: 65536, Capabilities: CapabilitySet(CapabilityImageGeneration | CapabilityBatch), Label: "Gemini 3 Pro Image"},
+	// Nano Banana 3 (GA 2026-12-08, paid tier only; GET /v1beta/models lists
+	// 131,072 input tokens and Batch, checked 2026-12-17). Prices unconfirmed (R6).
+	"gemini-nano-banana-3":       {ID: "gemini-nano-banana-3", Provider: "gemini", ContextWindow: 131072, Capabilities: CapabilitySet(CapabilityImageGeneration | CapabilityBatch), Label: "Nano Banana 3"},
+	"gemini-3-pro-image-preview": {ID: "gemini-3-pro-image-preview", Provider: "gemini", ContextWindow: 65536, Capabilities: CapabilitySet(CapabilityImageGeneration | CapabilityBatch), Label: "Gemini 3 Pro Image"},
 	// Pricing (ai.google.dev/gemini-api/docs/pricing, 2026-10-07): $2.00/1M audio input,
 	// $12.00/1M text output. Audio-only input, so no text input price.
 	// Dedicated speech-to-text (ai.google.dev/gemini-api/docs/models/gemini-3.5-transcribe,
 	// 2026-10-06): audio-only generateContent with audioTranscriptionConfig, 98,304
 	// input / 32,768 output tokens, no Batch API, no thinking. Live-verified.
+	// gemini-transcribe-1 (2026-12-10): drop-in upgrade of gemini-3.5-transcribe,
+	// up to 8 hours of audio; $1.25/1M audio input, $7.50/1M text output
+	// (aistudio.google.com/docs/pricing). GET /v1beta/models: 1,048,576 input /
+	// 262,144 output tokens, generateContent only (no Batch), checked 2026-12-17.
+	"gemini-transcribe-1":   {ID: "gemini-transcribe-1", Provider: "gemini", MaxTokens: 262144, ContextWindow: 1048576, Capabilities: CapabilitySet(CapabilityTranscription), OutputPricePer1M: 7.50, AudioInputPricePer1M: 1.25, Label: "Gemini Transcribe 1"},
 	"gemini-3.5-transcribe": {ID: "gemini-3.5-transcribe", Provider: "gemini", MaxTokens: 32768, ContextWindow: 98304, Capabilities: CapabilitySet(CapabilityTranscription), OutputPricePer1M: 12.00, AudioInputPricePer1M: 2.00, Label: "Gemini 3.5 Transcribe"},
 
 	// OpenAI — GPT-6 / GPT-5.x families (developers.openai.com/api/docs/pricing, 2026-10-31)
@@ -234,18 +261,12 @@ var modelRegistry = map[string]ModelInfo{
 	"gpt-5.2":       {ID: "gpt-5.2", Provider: "openai", MaxTokens: 128000, ContextWindow: 400000, InputPricePer1M: 1.75, OutputPricePer1M: 14.00, Thinking: true, ResponsesAPI: true, Label: "GPT-5.2"},
 	"gpt-5.2-pro":   {ID: "gpt-5.2-pro", Provider: "openai", MaxTokens: 128000, ContextWindow: 400000, InputPricePer1M: 21.00, OutputPricePer1M: 168.00, Thinking: true, ResponsesAPI: true, Label: "GPT-5.2 Pro"},
 	"gpt-5.1":       {ID: "gpt-5.1", Provider: "openai", MaxTokens: 128000, ContextWindow: 400000, InputPricePer1M: 1.25, OutputPricePer1M: 10.00, Thinking: true, ResponsesAPI: true, Label: "GPT-5.1"},
-	"gpt-5":         {ID: "gpt-5", Provider: "openai", MaxTokens: 128000, ContextWindow: 400000, InputPricePer1M: 1.25, OutputPricePer1M: 10.00, Thinking: true, ResponsesAPI: true, Label: "GPT-5"},
-	"gpt-5-pro":     {ID: "gpt-5-pro", Provider: "openai", MaxTokens: 272000, ContextWindow: 400000, InputPricePer1M: 15.00, OutputPricePer1M: 120.00, Thinking: true, ResponsesAPI: true, Label: "GPT-5 Pro"},
-	"gpt-5-mini":    {ID: "gpt-5-mini", Provider: "openai", MaxTokens: 128000, ContextWindow: 400000, InputPricePer1M: 0.25, OutputPricePer1M: 2.00, Thinking: true, ResponsesAPI: true, Label: "GPT-5 Mini"},
-	"gpt-5-nano":    {ID: "gpt-5-nano", Provider: "openai", MaxTokens: 128000, ContextWindow: 400000, InputPricePer1M: 0.05, OutputPricePer1M: 0.40, Thinking: true, ResponsesAPI: true, Label: "GPT-5 Nano"},
 
 	// OpenAI — GPT-4.1 family (non-reasoning, 1M context)
 	"gpt-4.1":      {ID: "gpt-4.1", Provider: "openai", MaxTokens: 32768, ContextWindow: 1048576, InputPricePer1M: 2.00, OutputPricePer1M: 8.00, Label: "GPT-4.1"},
 	"gpt-4.1-mini": {ID: "gpt-4.1-mini", Provider: "openai", MaxTokens: 32768, ContextWindow: 1048576, InputPricePer1M: 0.40, OutputPricePer1M: 1.60, Label: "GPT-4.1 Mini"},
 
 	// OpenAI — O-series reasoning models
-	"o3":     {ID: "o3", Provider: "openai", MaxTokens: 100000, ContextWindow: 200000, InputPricePer1M: 2.00, OutputPricePer1M: 8.00, Thinking: true, Label: "O3"},
-	"o3-pro": {ID: "o3-pro", Provider: "openai", MaxTokens: 100000, ContextWindow: 200000, InputPricePer1M: 20.00, OutputPricePer1M: 80.00, Thinking: true, Label: "O3 Pro"},
 
 	// Groq — cloud inference (console.groq.com/docs/models, 2026-11-10).
 	// The Llama rows are enterprise-only since 2026-08-16 (docs/deprecations: free and

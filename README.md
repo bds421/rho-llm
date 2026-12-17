@@ -2,7 +2,7 @@
 
 Multi-provider LLM client for Go. Streaming, tool use, image/vision + PDF/document input, extended thinking, structured output (JSON mode), serializable conversations with cross-provider handoff, embeddings, image generation, audio (speech/transcription), an async **Batch API** (~50% cheaper bulk processing), OAuth device flow, and auth pool rotation. Includes thread-safe concurrency management to prevent redundant HTTP client allocations during concurrent rate-limit failovers. The library imports only the Go standard library (the `examples/` use `joho/godotenv`).
 
-**Requires Go 1.26.11+** (the minimum toolchain in `go.mod`, including the standard-library security updates described in the changelog).
+**Requires Go 1.26.12+** (the minimum toolchain in `go.mod`, including the standard-library security updates described in the changelog).
 
 ## Install
 
@@ -1119,7 +1119,8 @@ transcript, _ := geminiSTT.TranscribeAudio(ctx, llm.TranscriptionRequest{
 })
 ```
 
-For dedicated speech-to-text, `gemini-3.5-transcribe` takes no prompt; bias it
+For dedicated speech-to-text, `gemini-transcribe-1` (up to 8 hours of audio) and
+`gemini-3.5-transcribe` take no prompt; bias them
 with `Vocabulary` instead, which every adapter supports (Gemini Transcribe:
 `customVocabulary`; Gemini chat models: instruction; OpenAI: Whisper `prompt`;
 xAI `grok-voice-transcribe-2.0`: `keyterm`):
@@ -1423,7 +1424,7 @@ model = llm.ResolveModelAlias("flash")   // -> "gemini-3.8-flash"
 | `grok4.3`, `grok-4-3` | `grok-4.3` |
 | `grok4.2`, `grok4.20` | `grok-4.20-0309-reasoning` |
 | `grok4.1`, `grok-4-1`, `grok-reasoning`, `grok-4-reasoning`, `grok-4-1-reasoning`, `grok-mini` | `grok-4.3` (xAI retired the 3/4/4.1-fast models and serves them as grok-4.3) |
-| `grok-code` | `grok-build-0.1` |
+| `grok-code`, `grok-build` | `grok-build-0.1`: retired 2026-11-19, so a request fails naming `grok-4.7` |
 | `grok-4.20-beta`, `grok-4.20-beta-0309-reasoning` | `grok-4.20-0309-reasoning` |
 | `grok-4.20-beta-0309-non-reasoning` | `grok-4.20-0309-non-reasoning` |
 | `grok-4.20-multi-agent-beta-0309` | `grok-4.20-multi-agent-0309` |
@@ -1446,8 +1447,8 @@ model = llm.ResolveModelAlias("flash")   // -> "gemini-3.8-flash"
 | `gpt5.4-nano` | `gpt-5.4-nano` |
 | `gpt5.2` | `gpt-5.2` |
 | `gpt5.1` | `gpt-5.1` |
-| `gpt5-mini` | `gpt-5-mini` |
-| `gpt5-nano` | `gpt-5-nano` |
+| `gpt5-mini` | `gpt-5-mini`: retired 2026-12-11, so a request fails naming `gpt-6.1-terra` |
+| `gpt5-nano` | `gpt-5-nano`: retired 2026-12-11, so a request fails naming `gpt-6-luna` |
 | `gpt4.1` | `gpt-4.1` |
 
 ### Groq aliases
@@ -1527,7 +1528,7 @@ they fail with the retired-model error and its replacement (see below).
 > that must be echoed in the corresponding `tool_result`. The adapter handles this
 > automatically; no changes to calling code are required.
 
-`gemini-4-carbon`, `gemini-4-hydrogen`, `gemini-4-argon`, `gemini-4-neon`, `gemini-3.8-flash`,
+`gemini-4-carbon`, `gemini-4-hydrogen`, `gemini-4-neon`, `gemini-3.8-flash`,
 `gemini-3.7-flash`, `gemini-3.6-flash` and `gemini-3.5-flash-lite` deliberately do not advertise
 the sampling-temperature capability: Google deprecates and ignores
 `temperature`, `top_p`, and `top_k` for these models and states that future

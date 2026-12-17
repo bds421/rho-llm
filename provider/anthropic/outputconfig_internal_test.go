@@ -63,7 +63,7 @@ func TestResponseFormatOnTheWire(t *testing.T) {
 	}
 
 	// Budget-thinking models (the 4.5/4.6 line) keep budget_tokens and get the format.
-	for _, model := range []string{"claude-haiku-4-5", "claude-sonnet-4-5", "claude-opus-4-6"} {
+	for _, model := range []string{"claude-haiku-4-5", "claude-opus-4-5", "claude-opus-4-6"} {
 		oc, th := wireOutputConfig(t, model, llm.Request{ThinkingLevel: llm.ThinkingLow, ResponseFormat: format})
 		if _, ok := oc["effort"]; ok || !sameFormat(oc["format"]) || th["type"] != "enabled" {
 			t.Errorf("%s budget: output_config %v, thinking %v", model, oc, th)

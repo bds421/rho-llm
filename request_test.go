@@ -587,7 +587,7 @@ var tcProtocols = []struct {
 		new:  func(c llm.Config) (llm.Client, error) { return anthropic.New(c) },
 	},
 	{
-		name: "gemini", model: "gemini-2.5-flash",
+		name: "gemini", model: "gemini-2.5-flash-lite",
 		resp: `{"candidates":[{"content":{"role":"model","parts":[{"text":"ok"}]},"finishReason":"STOP"}],"usageMetadata":{"promptTokenCount":1,"candidatesTokenCount":1}}`,
 		new:  func(c llm.Config) (llm.Client, error) { return gemini.New(c) },
 	},
@@ -752,14 +752,19 @@ func TestNilToolChoiceIsInert(t *testing.T) {
 // correct max tokens parameter based on their provider: OpenAI/xAI use
 // max_completion_tokens, while Mistral/Groq/Ollama use standard max_tokens.
 func TestReasoningModelMaxTokensWireFormat(t *testing.T) {
+	if err := llm.RegisterModel(llm.ModelInfo{ID: "test-openai-chat-reasoner", Provider: "openai", MaxTokens: 100000, ContextWindow: 200000, Thinking: true}); err != nil {
+		t.Fatal(err)
+	}
 	tests := []struct {
 		provider               string
 		model                  string
 		wantMaxTokens          bool // expect max_tokens in wire request
 		wantMaxCompletionToken bool // expect max_completion_tokens in wire request
 	}{
-		// OpenAI reasoning models → max_completion_tokens (gpt-5 family uses Responses API, tested separately)
-		{"openai", "o3", false, true},
+		// OpenAI reasoning models on Chat Completions → max_completion_tokens. Every
+		// registered one now uses the Responses API (tested separately), so a
+		// test-registered row keeps this wire path covered.
+		{"openai", "test-openai-chat-reasoner", false, true},
 		// xAI reasoning models → max_completion_tokens
 		{"xai", "grok-4.3", false, true},
 		// Mistral reasoning models → max_tokens

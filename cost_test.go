@@ -308,18 +308,18 @@ func TestEstimateCostNegativeTokens(t *testing.T) {
 // TestEstimateCostWithThinkingTokens verifies thinking tokens are priced at output rate.
 func TestEstimateCostWithThinkingTokens(t *testing.T) {
 	input := llm.CostInput{
-		Model:          "gemini-2.5-flash",
+		Model:          "gemini-2.5-flash-lite",
 		InputTokens:    1000,
 		OutputTokens:   500,
 		ThinkingTokens: 2000,
 	}
 	cost := llm.EstimateCost(input)
 
-	// input: 1000 * 0.30 / 1M = 0.0003
-	// output+thinking: (500+2000) * 2.50 / 1M = 0.00625
-	// total: 0.00655
-	expected := 0.00655
-	if cost < expected-0.0005 || cost > expected+0.0005 {
+	// input: 1000 * 0.10 / 1M = 0.0001
+	// output+thinking: (500+2000) * 0.40 / 1M = 0.001
+	// total: 0.0011 (thinking billed as output; without it 0.0003)
+	expected := 0.0011
+	if cost < expected-0.00005 || cost > expected+0.00005 {
 		t.Errorf("EstimateCost with thinking tokens = %f, want ~%f", cost, expected)
 	}
 }

@@ -216,9 +216,9 @@ func TestFallbackFailsOverWhenThePrimaryHitsItsOwnTimeout(t *testing.T) {
 // A healthy primary never costs a second call; a three-deep chain walks in order.
 func TestFallbackChainOrderAndNoSpuriousCalls(t *testing.T) {
 	s := newGeminiStub(t, map[string]string{"gemini-3.5-transcribe": "broken", "gemini-3.5-flash-lite": "broken"})
-	client := fallbackChain(t, s, "gemini-3.5-transcribe", "gemini-3.5-flash-lite", "gemini-2.5-flash")
+	client := fallbackChain(t, s, "gemini-3.5-transcribe", "gemini-3.5-flash-lite", "gemini-2.5-flash-lite")
 	text, err := client.TranscribeAudio(context.Background(), llm.TranscriptionRequest{Audio: fbWAV, MediaType: "audio/wav"})
-	if err != nil || text != "from gemini-2.5-flash" {
+	if err != nil || text != "from gemini-2.5-flash-lite" {
 		t.Fatalf("third deployment not reached: %q %v", text, err)
 	}
 	healthy := newGeminiStub(t, nil)

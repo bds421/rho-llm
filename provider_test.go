@@ -523,7 +523,7 @@ func TestAllProviders(t *testing.T) {
 		{
 			name:     "Gemini/2.5-Flash",
 			provider: "gemini",
-			model:    "gemini-2.5-flash",
+			model:    "gemini-2.5-flash-lite",
 			apiKey:   geminiKey,
 			skip:     geminiKey == "",
 		},
