@@ -55,9 +55,15 @@ func CheckInputNotDropped(provider string, textRunes, reportedInputTokens int) e
 	if textRunes < inputDropMinRunes || reportedInputTokens <= 0 {
 		return nil
 	}
-	if reportedInputTokens*inputDropRunesPerToken >= textRunes {
+	// floor = ceil(textRunes / 16), computed without tokens*16, which
+	// overflows for a huge (corrupt) count and would report a drop.
+	floor := textRunes / inputDropRunesPerToken
+	if textRunes%inputDropRunesPerToken != 0 {
+		floor++
+	}
+	if reportedInputTokens >= floor {
 		return nil
 	}
 	return fmt.Errorf("%s: %w (%d input tokens counted for %d characters of text; expected at least %d)",
-		provider, ErrInputDropped, reportedInputTokens, textRunes, textRunes/inputDropRunesPerToken)
+		provider, ErrInputDropped, reportedInputTokens, textRunes, floor)
 }

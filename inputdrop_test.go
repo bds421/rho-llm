@@ -2,6 +2,7 @@ package llm_test
 
 import (
 	"errors"
+	"math"
 	"strings"
 	"testing"
 
@@ -24,6 +25,13 @@ func TestCheckInputNotDropped(t *testing.T) {
 		{"usage not reported (sentinel)", 500_000, llm.TokensNotReported, false},
 		{"negative garbage", 500_000, -42, false},
 		{"zero text", 0, 5, false},
+		// tokens*16 must not overflow: a huge count is plausible, never a drop.
+		{"huge token count", math.MaxInt, math.MaxInt/8 + 1, false},
+		{"max tokens and text", math.MaxInt, math.MaxInt, false},
+		{"max text, one token short of the floor", math.MaxInt, math.MaxInt / 16, true},
+		{"max text, exactly the floor", math.MaxInt, math.MaxInt/16 + 1, false},
+		{"odd size, one short of ceil(runes/16)", 100_001, 6_250, true},
+		{"odd size, exactly ceil(runes/16)", 100_001, 6_251, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			err := llm.CheckInputNotDropped("openai", tc.runes, tc.tokens)
